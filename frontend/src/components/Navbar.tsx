@@ -1,0 +1,49 @@
+import React from 'react';
+import { useAuth } from '../contexts/AuthContext';
+import { LogOut, User as UserIcon, Bell } from 'lucide-react';
+
+export const Navbar: React.FC = () => {
+  const { user, logout } = useAuth();
+
+  return (
+    <header className="h-16 bg-slate-900/60 backdrop-blur border-b border-slate-800 flex items-center justify-between px-6 z-10">
+      <div className="flex items-center gap-4">
+        <span className="text-xs uppercase tracking-wider font-semibold text-slate-400 bg-slate-800 px-2.5 py-1 rounded">
+          Central Health Console
+        </span>
+      </div>
+
+      <div className="flex items-center gap-4">
+        <button
+          className="relative p-2 text-slate-400 hover:text-slate-200 hover:bg-slate-800 rounded-lg transition"
+          title="Active Alerts"
+        >
+          <Bell className="w-5 h-5" />
+          <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-blue-500" />
+        </button>
+
+        <div className="h-6 w-px bg-slate-800" />
+
+        <div className="flex items-center gap-3">
+          <div className="w-8 h-8 rounded-full bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-300">
+            <UserIcon className="w-4 h-4" />
+          </div>
+          <div className="hidden md:block text-left">
+            <p className="text-sm font-medium text-slate-200 leading-tight">
+              {user?.username || 'Administrator'}
+            </p>
+            <p className="text-xs text-slate-500 leading-tight">Super Administrator</p>
+          </div>
+
+          <button
+            onClick={logout}
+            className="p-2 text-slate-400 hover:text-rose-400 hover:bg-rose-950/30 rounded-lg transition ml-1"
+            title="Sign out"
+          >
+            <LogOut className="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+    </header>
+  );
+};
