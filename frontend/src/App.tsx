@@ -17,7 +17,9 @@ import { Settings } from './pages/Settings';
 
 const ProtectedRoute: React.FC<{ children: React.ReactElement }> = ({ children }) => {
   const { isAuthenticated } = useAuth();
-  // For local development ease, allow viewing even if not signed in, but sign-in is available
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
   return children;
 };
 

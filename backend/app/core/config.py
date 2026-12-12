@@ -1,19 +1,21 @@
-import os
-from typing import List, Union
-from pydantic import AnyHttpUrl, field_validator
+from typing import List, Optional, Union
+from urllib.parse import quote_plus
+from pydantic import field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
 class Settings(BaseSettings):
     """
     Central Application Configuration loaded from environment variables and .env file.
-    Follows 12-factor application methodology.
+    Follows 12-factor application methodology with PostgreSQL primary support and
+    SQLite async fallback for standalone local development/testing.
     """
+
     model_config = SettingsConfigDict(
         env_file=(".env", "../.env"),
         env_file_encoding="utf-8",
         case_sensitive=True,
-        extra="ignore"
+        extra="ignore",
     )
 
     # Application Information
@@ -25,8 +27,10 @@ class Settings(BaseSettings):
 
     # Security & Tokens
     SECRET_KEY: str = "dev-secret-key-change-in-production-super-long-entropy-string"
+    CREDENTIAL_ENCRYPTION_KEY: Optional[str] = None
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24  # 24 hours
+    REFRESH_TOKEN_EXPIRE_DAYS: int = 7
 
     # Server Bindings
     HOST: str = "127.0.0.1"
@@ -39,16 +43,95 @@ class Settings(BaseSettings):
     ]
 
     @field_validator("CORS_ORIGINS", mode="before")
+    @classmethod
     def assemble_cors_origins(cls, v: Union[str, List[str]]) -> List[str]:
         if isinstance(v, str) and not v.startswith("["):
-            return [i.strip() for i in v.split(",")]
-        elif isinstance(v, (list, str)):
+            return [i.strip() for i in v.split(",") if i.strip()]
+        if isinstance(v, (list, str)):
             return v
         raise ValueError(v)
 
-    # Database Configuration
+    # PostgreSQL Configuration Components
+    USE_POSTGRES: bool = False
+    POSTGRES_SERVER: str = "localhost"
+    POSTGRES_PORT: int = 5432
+    POSTGRES_USER: str = "postgres"
+    POSTGRES_PASSWORD: str = "postgres_secure_password"
+    POSTGRES_DB: str = "server_monitor_db"
+
+    # Database Connection Strings (PostgreSQL primary; SQLite fallback in standalone dev)
     DATABASE_URL: str = "sqlite+aiosqlite:///./server_monitor_dev.db"
     SYNC_DATABASE_URL: str = "sqlite:///./server_monitor_dev.db"
+
+    # Database Engine & Pool Settings
+    DB_POOL_SIZE: int = 10
+    DB_MAX_OVERFLOW: int = 20
+    DB_POOL_RECYCLE: int = 1800
+    DB_POOL_PRE_PING: bool = True
+    DB_ECHO: bool = False
+    AUTO_CREATE_TABLES: bool = True
+
+    @property
+    def postgres_async_url(self) -> str:
+        user = quote_plus(self.POSTGRES_USER)
+        password = quote_plus(self.POSTGRES_PASSWORD)
+        return (
+            f"postgresql+asyncpg://{user}:{password}"
+            f"@{self.POSTGRES_SERVER}:{self.POSTGRES_PORT}/{self.POSTGRES_DB}"
+        )
+
+    @property
+    def postgres_sync_url(self) -> str:
+        user = quote_plus(self.POSTGRES_USER)
+        password = quote_plus(self.POSTGRES_PASSWORD)
+        return (
+            f"postgresql+psycopg2://{user}:{password}"
+            f"@{self.POSTGRES_SERVER}:{self.POSTGRES_PORT}/{self.POSTGRES_DB}"
+        )
+
+    @property
+    def is_postgres(self) -> bool:
+        return self.DATABASE_URL.startswith("postgresql")
+
+    @property
+    def is_sqlite(self) -> bool:
+        return self.DATABASE_URL.startswith("sqlite")
+
+    @property
+    def database_dialect(self) -> str:
+        if self.is_postgres:
+            return "postgresql"
+        if self.is_sqlite:
+            return "sqlite"
+        return self.DATABASE_URL.split(":", 1)[0]
+
+    @model_validator(mode="after")
+    def configure_database_urls(self) -> "Settings":
+        default_sqlite_async = "sqlite+aiosqlite:///./server_monitor_dev.db"
+        default_sqlite_sync = "sqlite:///./server_monitor_dev.db"
+
+        # Normalize standard postgres:// or postgresql:// schemes to asyncpg
+        if self.DATABASE_URL.startswith("postgres://"):
+            self.DATABASE_URL = self.DATABASE_URL.replace("postgres://", "postgresql+asyncpg://", 1)
+        elif self.DATABASE_URL.startswith("postgresql://"):
+            self.DATABASE_URL = self.DATABASE_URL.replace("postgresql://", "postgresql+asyncpg://", 1)
+
+        if self.SYNC_DATABASE_URL.startswith("postgres://"):
+            self.SYNC_DATABASE_URL = self.SYNC_DATABASE_URL.replace("postgres://", "postgresql+psycopg2://", 1)
+        elif self.SYNC_DATABASE_URL.startswith("postgresql://"):
+            self.SYNC_DATABASE_URL = self.SYNC_DATABASE_URL.replace("postgresql://", "postgresql+psycopg2://", 1)
+
+        # Build Postgres URLs from component variables when USE_POSTGRES=True and URL not explicitly set
+        if self.USE_POSTGRES and self.DATABASE_URL == default_sqlite_async:
+            self.DATABASE_URL = self.postgres_async_url
+
+        # Keep SYNC_DATABASE_URL synchronized when only DATABASE_URL was overridden
+        if self.DATABASE_URL.startswith("postgresql+asyncpg://") and self.SYNC_DATABASE_URL == default_sqlite_sync:
+            self.SYNC_DATABASE_URL = self.DATABASE_URL.replace("postgresql+asyncpg://", "postgresql+psycopg2://", 1)
+        elif self.DATABASE_URL.startswith("sqlite+aiosqlite://") and self.SYNC_DATABASE_URL == default_sqlite_sync:
+            self.SYNC_DATABASE_URL = self.DATABASE_URL.replace("sqlite+aiosqlite://", "sqlite://", 1)
+
+        return self
 
     # Background Tasks & Redis
     REDIS_HOST: str = "localhost"
@@ -58,6 +141,7 @@ class Settings(BaseSettings):
 
     # Remote SSH Monitoring Defaults
     DEFAULT_MONITORING_INTERVAL_SECONDS: int = 60
+    ENABLE_BACKGROUND_POLLER: bool = True
     SSH_CONNECTION_TIMEOUT_SECONDS: int = 10
     SSH_COMMAND_TIMEOUT_SECONDS: int = 15
     SSH_STRICT_HOST_KEY_CHECKING: bool = False

@@ -1,9 +1,32 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
+import { api } from '../services/api';
+import { OverviewStats } from '../types';
 import { LogOut, User as UserIcon, Bell } from 'lucide-react';
 
 export const Navbar: React.FC = () => {
   const { user, logout } = useAuth();
+  const [activeAlerts, setActiveAlerts] = useState<number>(0);
+  const roleLabel = user?.role?.name ? user.role.name.replace('_', ' ').toUpperCase() : 'AUTHENTICATED';
+
+  useEffect(() => {
+    let mounted = true;
+    const fetchCount = () => {
+      api
+        .get<OverviewStats>('/monitoring/overview')
+        .then((res) => {
+          if (mounted) setActiveAlerts(res.data.active_alerts || 0);
+        })
+        .catch(() => {});
+    };
+    fetchCount();
+    const timer = setInterval(fetchCount, 20000);
+    return () => {
+      mounted = false;
+      clearInterval(timer);
+    };
+  }, []);
 
   return (
     <header className="h-16 bg-slate-900/60 backdrop-blur border-b border-slate-800 flex items-center justify-between px-6 z-10">
@@ -14,13 +37,18 @@ export const Navbar: React.FC = () => {
       </div>
 
       <div className="flex items-center gap-4">
-        <button
+        <Link
+          to="/alerts"
           className="relative p-2 text-slate-400 hover:text-slate-200 hover:bg-slate-800 rounded-lg transition"
-          title="Active Alerts"
+          title={activeAlerts > 0 ? `${activeAlerts} active alert(s)` : 'View Alerts'}
         >
           <Bell className="w-5 h-5" />
-          <span className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-blue-500" />
-        </button>
+          {activeAlerts > 0 && (
+            <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center">
+              {activeAlerts > 99 ? '99+' : activeAlerts}
+            </span>
+          )}
+        </Link>
 
         <div className="h-6 w-px bg-slate-800" />
 
@@ -32,7 +60,7 @@ export const Navbar: React.FC = () => {
             <p className="text-sm font-medium text-slate-200 leading-tight">
               {user?.username || 'Administrator'}
             </p>
-            <p className="text-xs text-slate-500 leading-tight">Super Administrator</p>
+            <p className="text-xs text-slate-500 leading-tight">{roleLabel}</p>
           </div>
 
           <button

@@ -50,3 +50,20 @@ class OverviewStats(BaseModel):
     critical_servers: int
     active_alerts: int
     open_incidents: int
+
+
+class TimeseriesPoint(BaseModel):
+    time: str
+    cpu: float
+    memory: float
+    disk: float
+
+
+class PollResult(BaseModel):
+    server_id: int
+    success: bool
+    status: str
+    simulated: bool = False
+    message: str
+    metric: Optional[MetricRead] = None
+    alerts_triggered: int = 0

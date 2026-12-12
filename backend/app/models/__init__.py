@@ -1,5 +1,5 @@
 from app.database.base import Base
-from app.models.user import User, Role, RoleEnum
+from app.models.user import User, Role, RoleEnum, RevokedToken
 from app.models.server import Server, ServerGroup, ServerStatus, AuthType
 from app.models.metric import ServerMetric
 from app.models.alert import Alert, AlertThreshold, AlertSeverity, AlertStatus
@@ -11,6 +11,7 @@ __all__ = [
     "User",
     "Role",
     "RoleEnum",
+    "RevokedToken",
     "Server",
     "ServerGroup",
     "ServerStatus",

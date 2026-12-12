@@ -13,10 +13,10 @@ python-multipart>=0.0.9
 SQLAlchemy[asyncio]>=2.0.30
 aiosqlite>=0.20.0
 greenlet>=3.0.0
-# PostgreSQL drivers (used in Docker / Linux production environments)
-# asyncpg>=0.29.0
-# psycopg2-binary>=2.9.9
-# alembic>=1.13.0
+# PostgreSQL drivers & Database Migrations
+asyncpg>=0.29.0
+psycopg2-binary>=2.9.9
+alembic>=1.13.0
 
 # Security & Authentication
 PyJWT>=2.8.0

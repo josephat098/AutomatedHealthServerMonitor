@@ -26,7 +26,7 @@ export const Login: React.FC = () => {
         headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
       });
 
-      login(res.data.access_token, res.data.user);
+      login(res.data.access_token, res.data.user, res.data.refresh_token);
       navigate('/');
     } catch (err: any) {
       setError(err.response?.data?.detail || 'Invalid username or password');

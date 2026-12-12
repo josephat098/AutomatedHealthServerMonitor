@@ -33,6 +33,7 @@ class ServerUpdate(BaseModel):
     group_id: Optional[int] = None
     private_key: Optional[str] = None
     password: Optional[str] = None
+    passphrase: Optional[str] = None
 
 
 class ServerRead(ServerBase):

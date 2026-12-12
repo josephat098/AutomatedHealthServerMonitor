@@ -46,8 +46,24 @@ class Alert(Base):
     current_value: Mapped[float] = mapped_column(Float, nullable=False)
     threshold_value: Mapped[float] = mapped_column(Float, nullable=False)
     
-    severity: Mapped[AlertSeverity] = mapped_column(Enum(AlertSeverity), default=AlertSeverity.WARNING, nullable=False)
-    status: Mapped[AlertStatus] = mapped_column(Enum(AlertStatus), default=AlertStatus.ACTIVE, nullable=False)
+    severity: Mapped[AlertSeverity] = mapped_column(
+        Enum(
+            AlertSeverity,
+            name="alert_severity_enum",
+            values_callable=lambda enum_cls: [member.value for member in enum_cls],
+        ),
+        default=AlertSeverity.WARNING,
+        nullable=False,
+    )
+    status: Mapped[AlertStatus] = mapped_column(
+        Enum(
+            AlertStatus,
+            name="alert_status_enum",
+            values_callable=lambda enum_cls: [member.value for member in enum_cls],
+        ),
+        default=AlertStatus.ACTIVE,
+        nullable=False,
+    )
     
     message: Mapped[str] = mapped_column(Text, nullable=False)
     resolved_at: Mapped[Optional[datetime]] = mapped_column(DateTime(timezone=True), nullable=True)

@@ -1,17 +1,19 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { api } from '../services/api';
-import { OverviewStats, Server } from '../types';
+import { useAuth } from '../contexts/AuthContext';
+import { buildTelemetryWsUrl, useWebSocket } from '../hooks/useWebSocket';
+import { Alert, OverviewStats, Server, TimeseriesPoint } from '../types';
 import { StatCard } from '../components/StatCard';
 import { StatusBadge } from '../components/StatusBadge';
 import {
   Server as ServerIcon,
   CheckCircle2,
   AlertTriangle,
-  XCircle,
   Flame,
-  Activity,
   Plus,
-  RefreshCw
+  RefreshCw,
+  Activity,
+  Wifi
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import {
@@ -25,50 +27,67 @@ import {
 } from 'recharts';
 
 export const Dashboard: React.FC = () => {
+  const { token, hasPermission } = useAuth();
   const [stats, setStats] = useState<OverviewStats | null>(null);
   const [servers, setServers] = useState<Server[]>([]);
+  const [series, setSeries] = useState<TimeseriesPoint[]>([]);
+  const [recentAlerts, setRecentAlerts] = useState<Alert[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchDashboardData = async () => {
+  const { data: wsEvent, isConnected: wsConnected } = useWebSocket(buildTelemetryWsUrl(token));
+
+  const fetchDashboardData = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
-      const [overviewRes, serversRes] = await Promise.all([
+      const [overviewRes, serversRes, tsRes, alertsRes] = await Promise.all([
         api.get<OverviewStats>('/monitoring/overview'),
         api.get<Server[]>('/servers'),
+        api.get<TimeseriesPoint[]>('/monitoring/timeseries?limit=30'),
+        api.get<Alert[]>('/alerts?status=active&limit=5'),
       ]);
       setStats(overviewRes.data);
       setServers(serversRes.data);
+      setSeries(tsRes.data);
+      setRecentAlerts(alertsRes.data);
     } catch (err: any) {
-      setError(err.message || 'Failed to fetch dashboard monitoring data');
+      setError(err.response?.data?.detail || err.message || 'Failed to fetch dashboard monitoring data');
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
     fetchDashboardData();
-    const interval = setInterval(fetchDashboardData, 30000);
+    const interval = setInterval(fetchDashboardData, 15000);
     return () => clearInterval(interval);
-  }, []);
+  }, [fetchDashboardData]);
 
-  const sampleChartData = [
-    { time: '13:00', cpu: 22, memory: 45 },
-    { time: '13:10', cpu: 28, memory: 48 },
-    { time: '13:20', cpu: 35, memory: 52 },
-    { time: '13:30', cpu: 30, memory: 50 },
-    { time: '13:40', cpu: 42, memory: 58 },
-    { time: '13:50', cpu: 38, memory: 55 },
-    { time: '14:00', cpu: 31, memory: 54 },
-  ];
+  useEffect(() => {
+    if (wsEvent?.type === 'telemetry_update') {
+      fetchDashboardData();
+    }
+  }, [wsEvent, fetchDashboardData]);
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-slate-100">Infrastructure Overview</h2>
+          <div className="flex items-center gap-2.5">
+            <h2 className="text-xl font-bold text-slate-100">Infrastructure Overview</h2>
+            <span
+              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium border ${
+                wsConnected
+                  ? 'bg-emerald-950/60 border-emerald-800 text-emerald-400'
+                  : 'bg-slate-800 border-slate-700 text-slate-400'
+              }`}
+              title={wsConnected ? 'WebSocket live push active' : 'Polling every 15s'}
+            >
+              <Wifi className="w-3 h-3" />
+              {wsConnected ? 'Live Stream' : '15s Poll'}
+            </span>
+          </div>
           <p className="text-sm text-slate-400">Real-time health telemetry across monitored Linux hosts</p>
         </div>
         <div className="flex items-center gap-3">
@@ -79,13 +98,15 @@ export const Dashboard: React.FC = () => {
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             Refresh
           </button>
-          <Link
-            to="/servers/add"
-            className="flex items-center gap-2 px-3.5 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-sm font-medium shadow-sm transition"
-          >
-            <Plus className="w-4 h-4" />
-            Add Server
-          </Link>
+          {hasPermission('servers:create') && (
+            <Link
+              to="/servers/add"
+              className="flex items-center gap-2 px-3.5 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg text-sm font-medium shadow-sm transition"
+            >
+              <Plus className="w-4 h-4" />
+              Add Server
+            </Link>
+          )}
         </div>
       </div>
 
@@ -96,7 +117,6 @@ export const Dashboard: React.FC = () => {
         </div>
       )}
 
-      {/* Metrics Stat Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <StatCard
           title="Total Monitored"
@@ -108,7 +128,7 @@ export const Dashboard: React.FC = () => {
         <StatCard
           title="Online & Healthy"
           value={stats?.online_servers ?? 0}
-          subtitle="Responding to SSH health checks"
+          subtitle="Responding within safe thresholds"
           icon={<CheckCircle2 className="w-5 h-5" />}
           color="emerald"
         />
@@ -128,56 +148,69 @@ export const Dashboard: React.FC = () => {
         />
       </div>
 
-      {/* Real-time Telemetry Graph & Status Distribution */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <div className="lg:col-span-2 bg-slate-900/80 border border-slate-800 rounded-xl p-5">
           <div className="flex items-center justify-between mb-4">
             <div>
               <h3 className="font-semibold text-slate-100 text-base">Cluster Aggregate Telemetry</h3>
-              <p className="text-xs text-slate-400">Average CPU and Memory trend across all active nodes</p>
+              <p className="text-xs text-slate-400">Live CPU, Memory, and Disk % recorded from polled nodes</p>
             </div>
             <div className="flex items-center gap-4 text-xs font-medium">
               <span className="flex items-center gap-1.5 text-blue-400">
-                <span className="w-2.5 h-2.5 rounded-full bg-blue-500" /> CPU Usage %
+                <span className="w-2.5 h-2.5 rounded-full bg-blue-500" /> CPU %
               </span>
               <span className="flex items-center gap-1.5 text-emerald-400">
-                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" /> Memory Usage %
+                <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" /> RAM %
+              </span>
+              <span className="flex items-center gap-1.5 text-amber-400">
+                <span className="w-2.5 h-2.5 rounded-full bg-amber-500" /> Disk %
               </span>
             </div>
           </div>
-          <div className="h-64 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <AreaChart data={sampleChartData}>
-                <defs>
-                  <linearGradient id="cpuGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.4}/>
-                    <stop offset="95%" stopColor="#3b82f6" stopOpacity={0}/>
-                  </linearGradient>
-                  <linearGradient id="memGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#10b981" stopOpacity={0.4}/>
-                    <stop offset="95%" stopColor="#10b981" stopOpacity={0}/>
-                  </linearGradient>
-                </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                <XAxis dataKey="time" stroke="#64748b" fontSize={12} tickLine={false} />
-                <YAxis stroke="#64748b" fontSize={12} tickLine={false} domain={[0, 100]} />
-                <Tooltip
-                  contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', borderRadius: '8px' }}
-                />
-                <Area type="monotone" dataKey="cpu" stroke="#3b82f6" fillOpacity={1} fill="url(#cpuGradient)" strokeWidth={2} />
-                <Area type="monotone" dataKey="memory" stroke="#10b981" fillOpacity={1} fill="url(#memGradient)" strokeWidth={2} />
-              </AreaChart>
-            </ResponsiveContainer>
-          </div>
+
+          {series.length === 0 ? (
+            <div className="h-64 flex flex-col items-center justify-center text-slate-500 border border-dashed border-slate-800 rounded-lg">
+              <Activity className="w-7 h-7 mb-2 text-slate-600" />
+              <p className="text-sm">No telemetry samples collected yet.</p>
+              <Link to="/monitoring" className="text-xs text-blue-400 hover:underline mt-1">
+                Go to Monitoring to poll a server →
+              </Link>
+            </div>
+          ) : (
+            <div className="h-64 w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={series}>
+                  <defs>
+                    <linearGradient id="cpuGradient" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.4} />
+                      <stop offset="95%" stopColor="#3b82f6" stopOpacity={0} />
+                    </linearGradient>
+                    <linearGradient id="memGradient" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#10b981" stopOpacity={0.4} />
+                      <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                  <XAxis dataKey="time" stroke="#64748b" fontSize={12} tickLine={false} />
+                  <YAxis stroke="#64748b" fontSize={12} tickLine={false} domain={[0, 100]} />
+                  <Tooltip
+                    contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', borderRadius: '8px' }}
+                  />
+                  <Area type="monotone" dataKey="cpu" stroke="#3b82f6" fillOpacity={1} fill="url(#cpuGradient)" strokeWidth={2} />
+                  <Area type="monotone" dataKey="memory" stroke="#10b981" fillOpacity={1} fill="url(#memGradient)" strokeWidth={2} />
+                  <Area type="monotone" dataKey="disk" stroke="#f59e0b" fillOpacity={0.12} fill="#f59e0b" strokeWidth={1.5} />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          )}
         </div>
 
-        {/* Server State Distribution */}
         <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-5 flex flex-col justify-between">
           <div>
-            <h3 className="font-semibold text-slate-100 text-base mb-1">Fleet State Distribution</h3>
+            <h3 className="font-semibold text-slate-100 text-base mb-1">Fleet State & Alerts</h3>
             <p className="text-xs text-slate-400 mb-4">Operational status categorization</p>
 
-            <div className="space-y-3">
+            <div className="space-y-2.5">
               <div className="flex items-center justify-between p-3 rounded-lg bg-slate-950/60 border border-slate-800">
                 <span className="flex items-center gap-2 text-sm text-slate-300">
                   <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" /> Online
@@ -199,15 +232,30 @@ export const Dashboard: React.FC = () => {
                 </span>
               </div>
             </div>
+
+            {recentAlerts.length > 0 && (
+              <div className="mt-4 pt-3 border-t border-slate-800 space-y-2">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-semibold text-rose-400">Recent Active Alerts</span>
+                  <Link to="/alerts" className="text-[11px] text-blue-400 hover:underline">Manage →</Link>
+                </div>
+                {recentAlerts.slice(0, 3).map((a) => (
+                  <div key={a.id} className="text-xs p-2 rounded bg-rose-950/30 border border-rose-900/50 text-rose-200 truncate">
+                    [{a.severity.toUpperCase()}] {a.message}
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
-          <div className="mt-6 pt-4 border-t border-slate-800 text-xs text-slate-500">
-            Automated monitoring polls every 60s via async SSH channels.
+          <div className="mt-4 pt-3 border-t border-slate-800 text-xs text-slate-500">
+            {wsConnected
+              ? 'Connected via WebSocket for instant telemetry pushes.'
+              : 'Dashboard refreshes every 15s from live DB telemetry.'}
           </div>
         </div>
       </div>
 
-      {/* Monitored Servers Table */}
       <div className="bg-slate-900/80 border border-slate-800 rounded-xl overflow-hidden">
         <div className="p-5 border-b border-slate-800 flex items-center justify-between">
           <div>

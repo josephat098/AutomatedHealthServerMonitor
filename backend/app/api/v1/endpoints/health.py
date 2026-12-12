@@ -14,7 +14,7 @@ router = APIRouter()
 async def get_health_status(db: AsyncSession = Depends(get_db)):
     """
     Returns the operational status of the Server Health Monitor backend,
-    including database connectivity and runtime environment info.
+    including database connectivity, active database dialect, and runtime environment info.
     """
     db_status = "operational"
     try:
@@ -30,8 +30,9 @@ async def get_health_status(db: AsyncSession = Depends(get_db)):
         timestamp=datetime.now(timezone.utc),
         services={
             "database": db_status,
+            "database_dialect": settings.database_dialect,
             "ssh_engine": "operational",
             "alert_engine": "operational",
-            "api": "operational"
-        }
+            "api": "operational",
+        },
     )

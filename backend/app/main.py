@@ -1,15 +1,17 @@
+import asyncio
 from contextlib import asynccontextmanager
+from datetime import datetime, timezone
 import logging
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from sqlalchemy import select
 
 from app.core.config import settings
-from app.core.security import get_password_hash
+from app.database.seed import seed_roles_and_superadmin
 from app.database.session import init_db, AsyncSessionLocal
-from app.models.user import Role, RoleEnum, User
 from app.api.v1.router import api_router
+from app.services.metric_service import MetricService
+from app.services.server_service import ServerService
 
 logging.basicConfig(
     level=logging.INFO if not settings.DEBUG else logging.DEBUG,
@@ -18,54 +20,58 @@ logging.basicConfig(
 logger = logging.getLogger("server_monitor")
 
 
+async def _background_polling_loop() -> None:
+    """Lightweight in-process polling loop for active servers when Celery is omitted."""
+    while True:
+        try:
+            await asyncio.sleep(15)
+            async with AsyncSessionLocal() as session:
+                servers = await ServerService.get_all_active_servers(session)
+                now = datetime.now(timezone.utc)
+                for server in servers:
+                    if not server.encrypted_credentials:
+                        continue
+                    last_check = server.last_check_at
+                    if last_check is not None:
+                        if last_check.tzinfo is None:
+                            last_check = last_check.replace(tzinfo=timezone.utc)
+                        if (now - last_check).total_seconds() < server.monitoring_interval:
+                            continue
+                    await MetricService.poll_server(session, server, simulate=False)
+                await session.commit()
+        except asyncio.CancelledError:
+            break
+        except Exception as exc:
+            logger.warning("Background polling sweep failed: %s", str(exc))
+
+
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """
     Startup & Shutdown lifecycle manager.
-    - Initialises DB schema
-    - Seeds essential roles and initial superadmin user
+    - Initialises DB schema when AUTO_CREATE_TABLES=True
+    - Seeds essential RBAC roles and initial superadmin user idempotently
     """
-    logger.info("Initializing database schema...")
-    await init_db()
+    if settings.AUTO_CREATE_TABLES:
+        logger.info("Initializing database schema (AUTO_CREATE_TABLES=True)...")
+        await init_db()
 
-    # Seed baseline roles and default super administrator if needed
     async with AsyncSessionLocal() as session:
-        role_names = [
-            (RoleEnum.SUPER_ADMIN, "Full unrestricted administrative access to all system resources"),
-            (RoleEnum.ADMIN, "Server management, threshold configuration, and operator administration"),
-            (RoleEnum.OPERATOR, "Incident acknowledgment, connection testing, and real-time monitoring"),
-            (RoleEnum.VIEWER, "Read-only access to dashboards, reports, and server health status"),
-        ]
-        for role_enum, desc in role_names:
-            existing = await session.execute(select(Role).where(Role.name == role_enum.value))
-            if not existing.scalars().first():
-                session.add(Role(name=role_enum.value, description=desc))
-        await session.commit()
+        await seed_roles_and_superadmin(session)
 
-        # Seed initial Superadmin
-        admin_check = await session.execute(
-            select(User).where(User.username == settings.FIRST_SUPERADMIN_USERNAME)
-        )
-        if not admin_check.scalars().first():
-            super_role = (await session.execute(
-                select(Role).where(Role.name == RoleEnum.SUPER_ADMIN.value)
-            )).scalars().first()
-
-            if super_role:
-                superadmin = User(
-                    email=settings.FIRST_SUPERADMIN_EMAIL,
-                    username=settings.FIRST_SUPERADMIN_USERNAME,
-                    hashed_password=get_password_hash(settings.FIRST_SUPERADMIN_PASSWORD),
-                    full_name="Initial System Administrator",
-                    is_active=True,
-                    role_id=super_role.id
-                )
-                session.add(superadmin)
-                await session.commit()
-                logger.info("Seeded initial Superadmin account: %s", settings.FIRST_SUPERADMIN_USERNAME)
+    poller_task = None
+    if settings.ENABLE_BACKGROUND_POLLER:
+        poller_task = asyncio.create_task(_background_polling_loop())
+        logger.info("In-process background server poller started.")
 
     logger.info("Application startup completed successfully.")
     yield
+    if poller_task is not None:
+        poller_task.cancel()
+        try:
+            await poller_task
+        except asyncio.CancelledError:
+            pass
     logger.info("Application shutting down...")
 
 

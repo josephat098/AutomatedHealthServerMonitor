@@ -49,6 +49,7 @@ htmlcov/
 *.sqlite3
 *.db
 dump.rdb
+backups/
 
 # Node & Frontend
 node_modules/

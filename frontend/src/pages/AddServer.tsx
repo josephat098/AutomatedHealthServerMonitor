@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { api } from '../services/api';
-import { ArrowLeft, Save, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Save } from 'lucide-react';
 
 export const AddServer: React.FC = () => {
   const navigate = useNavigate();
@@ -85,6 +85,8 @@ export const AddServer: React.FC = () => {
             <input
               type="number"
               required
+              min={1}
+              max={65535}
               value={formData.ssh_port}
               onChange={(e) => setFormData({ ...formData, ssh_port: parseInt(e.target.value) || 22 })}
               className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-sm text-slate-100 focus:outline-none focus:border-blue-500"
@@ -117,20 +119,34 @@ export const AddServer: React.FC = () => {
         </div>
 
         {formData.auth_type === 'ssh_key' ? (
-          <div>
-            <label className="block text-xs font-medium text-slate-400 mb-1">
-              Private Key (PEM or OpenSSH format)
-            </label>
-            <textarea
-              rows={5}
-              placeholder="-----BEGIN OPENSSH PRIVATE KEY-----&#10;...&#10;-----END OPENSSH PRIVATE KEY-----"
-              value={formData.private_key}
-              onChange={(e) => setFormData({ ...formData, private_key: e.target.value })}
-              className="w-full font-mono text-xs px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-slate-100 focus:outline-none focus:border-blue-500"
-            />
-            <p className="text-[11px] text-slate-500 mt-1">
-              Credentials are encrypted at rest using AES-256 before storage in PostgreSQL.
-            </p>
+          <div className="space-y-4">
+            <div>
+              <label className="block text-xs font-medium text-slate-400 mb-1">
+                Private Key (PEM or OpenSSH format)
+              </label>
+              <textarea
+                rows={5}
+                placeholder="-----BEGIN OPENSSH PRIVATE KEY-----&#10;...&#10;-----END OPENSSH PRIVATE KEY-----"
+                value={formData.private_key}
+                onChange={(e) => setFormData({ ...formData, private_key: e.target.value })}
+                className="w-full font-mono text-xs px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-slate-100 focus:outline-none focus:border-blue-500"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-medium text-slate-400 mb-1">
+                Private Key Passphrase (Optional)
+              </label>
+              <input
+                type="password"
+                placeholder="Leave blank if key has no passphrase"
+                value={formData.passphrase}
+                onChange={(e) => setFormData({ ...formData, passphrase: e.target.value })}
+                className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-sm text-slate-100 focus:outline-none focus:border-blue-500"
+              />
+              <p className="text-[11px] text-slate-500 mt-1">
+                Credentials are encrypted at rest with Fernet (AES-128-CBC + HMAC) before database storage.
+              </p>
+            </div>
           </div>
         ) : (
           <div>
