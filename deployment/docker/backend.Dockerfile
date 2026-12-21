@@ -22,6 +22,7 @@ COPY backend/requirements.txt /app/requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt "celery[redis]>=5.4.0" "redis>=5.0.0"
 
 COPY backend/app /app/app
+COPY backend/agent /app/agent
 COPY backend/alembic.ini /app/alembic.ini
 COPY backend/alembic /app/alembic
 COPY .env.example /app/.env.example
