@@ -50,6 +50,25 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     };
   }, [clearSession]);
 
+  useEffect(() => {
+    if (!token || user) return;
+    let cancelled = false;
+    api
+      .get<User>('/auth/me')
+      .then((res) => {
+        if (!cancelled) {
+          localStorage.setItem('user', JSON.stringify(res.data));
+          setUser(res.data);
+        }
+      })
+      .catch(() => {
+        if (!cancelled) clearSession();
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [token, user, clearSession]);
+
   const login = (newToken: string, newUser: User, refreshToken?: string) => {
     localStorage.setItem('token', newToken);
     if (refreshToken) {

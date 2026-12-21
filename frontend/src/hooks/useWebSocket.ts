@@ -1,14 +1,20 @@
 import { useEffect, useRef, useState } from 'react';
+import { API_BASE_URL } from '../services/api';
 
 export function buildTelemetryWsUrl(token: string | null): string {
   if (!token || typeof window === 'undefined') return '';
-  const apiUrl = import.meta.env.VITE_API_URL as string | undefined;
-  if (apiUrl && /^https?:\/\//i.test(apiUrl)) {
-    const wsOrigin = apiUrl.replace(/^http/i, 'ws').replace(/\/$/, '');
-    return `${wsOrigin}/monitoring/ws?token=${encodeURIComponent(token)}`;
+  const explicitWsUrl = (import.meta.env.VITE_WS_URL as string | undefined)?.trim();
+  if (explicitWsUrl) {
+    const base = explicitWsUrl.replace(/\/+$/, '');
+    return `${base}?token=${encodeURIComponent(token)}`;
+  }
+  if (/^https?:\/\//i.test(API_BASE_URL)) {
+    const wsBase = API_BASE_URL.replace(/^http/i, 'ws').replace(/\/+$/, '');
+    return `${wsBase}/monitoring/ws?token=${encodeURIComponent(token)}`;
   }
   const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-  return `${protocol}//${window.location.host}/api/v1/monitoring/ws?token=${encodeURIComponent(token)}`;
+  const basePath = API_BASE_URL.startsWith('/') ? API_BASE_URL : `/${API_BASE_URL}`;
+  return `${protocol}//${window.location.host}${basePath}/monitoring/ws?token=${encodeURIComponent(token)}`;
 }
 
 export function useWebSocket(url: string) {

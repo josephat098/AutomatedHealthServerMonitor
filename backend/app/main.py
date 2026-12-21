@@ -2,9 +2,12 @@ import asyncio
 from contextlib import asynccontextmanager
 from datetime import datetime, timezone
 import logging
-from fastapi import FastAPI, Request
+from pathlib import Path
+from typing import Optional
+from fastapi import FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
+from fastapi.responses import FileResponse, JSONResponse
+from fastapi.staticfiles import StaticFiles
 
 from app.core.config import settings
 from app.database.seed import seed_roles_and_superadmin
@@ -107,15 +110,54 @@ async def global_exception_handler(request: Request, exc: Exception):
 app.include_router(api_router, prefix=settings.API_V1_STR)
 
 
-@app.get("/", tags=["Root"])
-async def root():
-    """
-    Root endpoint confirming service identity and documentation links.
-    """
-    return {
-        "service": settings.APP_NAME,
-        "version": settings.APP_VERSION,
-        "status": "online",
-        "documentation": "/docs",
-        "api_v1": f"{settings.API_V1_STR}/health"
-    }
+def _resolve_frontend_dist() -> Optional[Path]:
+    """Resolves the built frontend dist directory when unified serving is enabled."""
+    if not settings.SERVE_FRONTEND:
+        return None
+    raw_dir = Path(settings.FRONTEND_DIST_DIR)
+    candidates = [raw_dir]
+    if not raw_dir.is_absolute():
+        backend_root = Path(__file__).resolve().parents[1]
+        candidates.append(backend_root / raw_dir)
+    for candidate in candidates:
+        resolved = candidate.resolve()
+        if (resolved / "index.html").is_file():
+            return resolved
+    return None
+
+
+_FRONTEND_DIST = _resolve_frontend_dist()
+
+if _FRONTEND_DIST is not None:
+    logger.info("Serving built frontend SPA from %s", _FRONTEND_DIST)
+    _assets_dir = _FRONTEND_DIST / "assets"
+    if _assets_dir.is_dir():
+        app.mount("/assets", StaticFiles(directory=str(_assets_dir)), name="frontend-assets")
+
+    @app.get("/", include_in_schema=False)
+    async def serve_spa_root():
+        return FileResponse(_FRONTEND_DIST / "index.html")
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    async def serve_spa_fallback(full_path: str):
+        api_prefix = settings.API_V1_STR.lstrip("/")
+        if full_path == api_prefix or full_path.startswith(f"{api_prefix}/") or full_path.startswith("api/"):
+            raise HTTPException(status_code=404, detail="API endpoint not found")
+
+        requested = (_FRONTEND_DIST / full_path).resolve()
+        if requested.is_relative_to(_FRONTEND_DIST) and requested.is_file():
+            return FileResponse(requested)
+        return FileResponse(_FRONTEND_DIST / "index.html")
+else:
+    @app.get("/", tags=["Root"])
+    async def root():
+        """
+        Root endpoint confirming service identity and documentation links.
+        """
+        return {
+            "service": settings.APP_NAME,
+            "version": settings.APP_VERSION,
+            "status": "online",
+            "documentation": "/docs",
+            "api_v1": f"{settings.API_V1_STR}/health"
+        }

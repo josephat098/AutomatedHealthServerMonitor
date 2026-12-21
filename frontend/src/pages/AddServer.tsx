@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { api } from '../services/api';
+import { api, extractApiError } from '../services/api';
 import { ArrowLeft, Save } from 'lucide-react';
 
 export const AddServer: React.FC = () => {
@@ -28,7 +28,7 @@ export const AddServer: React.FC = () => {
       await api.post('/servers', formData);
       navigate('/servers');
     } catch (err: any) {
-      setError(err.response?.data?.detail || err.message || 'Failed to register server');
+      setError(extractApiError(err, 'Failed to register server'));
     } finally {
       setLoading(false);
     }

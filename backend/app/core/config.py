@@ -45,10 +45,15 @@ class Settings(BaseSettings):
     @field_validator("CORS_ORIGINS", mode="before")
     @classmethod
     def assemble_cors_origins(cls, v: Union[str, List[str]]) -> List[str]:
-        if isinstance(v, str) and not v.startswith("["):
-            return [i.strip() for i in v.split(",") if i.strip()]
-        if isinstance(v, (list, str)):
-            return v
+        if isinstance(v, str):
+            raw = v.strip()
+            if not raw:
+                return []
+            if not raw.startswith("["):
+                return [i.strip().rstrip("/") for i in raw.split(",") if i.strip()]
+            return raw  # Let pydantic parse JSON array string
+        if isinstance(v, list):
+            return [str(i).strip().rstrip("/") for i in v if str(i).strip()]
         raise ValueError(v)
 
     # PostgreSQL Configuration Components
@@ -131,7 +136,18 @@ class Settings(BaseSettings):
         elif self.DATABASE_URL.startswith("sqlite+aiosqlite://") and self.SYNC_DATABASE_URL == default_sqlite_sync:
             self.SYNC_DATABASE_URL = self.DATABASE_URL.replace("sqlite+aiosqlite://", "sqlite://", 1)
 
+        # Ensure FRONTEND_URL is always allowed by CORS when configured
+        frontend_origin = self.FRONTEND_URL.strip().rstrip("/")
+        normalized_origins = [o.strip().rstrip("/") for o in self.CORS_ORIGINS if o and o.strip()]
+        if frontend_origin and frontend_origin not in normalized_origins and "*" not in normalized_origins:
+            normalized_origins.append(frontend_origin)
+        self.CORS_ORIGINS = normalized_origins
+
         return self
+
+    # Unified Frontend Serving (single-container / standalone merged deployment)
+    SERVE_FRONTEND: bool = False
+    FRONTEND_DIST_DIR: str = "../frontend/dist"
 
     # Background Tasks & Redis
     REDIS_HOST: str = "localhost"

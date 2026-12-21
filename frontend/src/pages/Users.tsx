@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { api } from '../services/api';
+import { api, extractApiError } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 import { AuditLog, User } from '../types';
 import { Shield, UserPlus, Trash2, ScrollText, RefreshCw } from 'lucide-react';
@@ -29,8 +29,12 @@ export const Users: React.FC = () => {
       const res = await api.get<User[]>('/users');
       setUsers(res.data);
     } catch {
-      const me = await api.get<User>('/auth/me');
-      setUsers([me.data]);
+      try {
+        const me = await api.get<User>('/auth/me');
+        setUsers([me.data]);
+      } catch (err) {
+        setError(extractApiError(err, 'Failed to load user profile'));
+      }
     }
   }, []);
 
@@ -59,7 +63,7 @@ export const Users: React.FC = () => {
       await loadUsers();
       await loadAuditLogs();
     } catch (err: any) {
-      setError(err.response?.data?.detail || 'Failed to create user');
+      setError(extractApiError(err, 'Failed to create user'));
     }
   };
 
@@ -70,7 +74,7 @@ export const Users: React.FC = () => {
       await loadUsers();
       await loadAuditLogs();
     } catch (err: any) {
-      setError(err.response?.data?.detail || 'Failed to update user');
+      setError(extractApiError(err, 'Failed to update user'));
     }
   };
 
@@ -82,7 +86,7 @@ export const Users: React.FC = () => {
       await loadUsers();
       await loadAuditLogs();
     } catch (err: any) {
-      setError(err.response?.data?.detail || 'Failed to delete user');
+      setError(extractApiError(err, 'Failed to delete user'));
     }
   };
 

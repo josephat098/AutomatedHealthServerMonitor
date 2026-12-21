@@ -1,0 +1,25 @@
+# Python & virtualenvs
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Testing & caches
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Local databases & secrets
+*.db
+*.sqlite3
+.env
+.env.*
+secrets/
+*.pem
+*.key
+
+# Misc
+.git/
+*.log

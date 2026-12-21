@@ -1,6 +1,44 @@
-import axios, { AxiosRequestConfig } from 'axios';
+import axios, { AxiosHeaders, AxiosRequestConfig } from 'axios';
 
-const API_BASE_URL = import.meta.env.VITE_API_URL || '/api/v1';
+export function resolveApiBaseUrl(): string {
+  const configured = (import.meta.env.VITE_API_URL as string | undefined)?.trim();
+  if (!configured) {
+    return '/api/v1';
+  }
+  const normalized = configured.replace(/\/+$/, '');
+  if (/\/api\/v\d+$/i.test(normalized)) {
+    return normalized;
+  }
+  if (/\/api$/i.test(normalized)) {
+    return `${normalized}/v1`;
+  }
+  return `${normalized}/api/v1`;
+}
+
+export function extractApiError(err: any, fallback: string): string {
+  const detail = err?.response?.data?.detail;
+  if (typeof detail === 'string' && detail.trim()) {
+    return detail;
+  }
+  if (Array.isArray(detail) && detail.length > 0) {
+    return detail
+      .map((item: any) => {
+        if (typeof item === 'string') return item;
+        if (item?.msg) {
+          const loc = Array.isArray(item.loc) ? item.loc.slice(1).join('.') : '';
+          return loc ? `${loc}: ${item.msg}` : String(item.msg);
+        }
+        return JSON.stringify(item);
+      })
+      .join('; ');
+  }
+  if (typeof err?.message === 'string' && err.message.trim()) {
+    return err.message;
+  }
+  return fallback;
+}
+
+export const API_BASE_URL = resolveApiBaseUrl();
 
 export const api = axios.create({
   baseURL: API_BASE_URL,
@@ -44,7 +82,9 @@ async function attemptTokenRefresh(): Promise<string | null> {
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('token');
   if (token) {
-    config.headers.Authorization = `Bearer ${token}`;
+    const headers = AxiosHeaders.from(config.headers);
+    headers.set('Authorization', `Bearer ${token}`);
+    config.headers = headers;
   }
   return config;
 });
@@ -66,10 +106,9 @@ api.interceptors.response.use(
       }
       const nextToken = await refreshPromise;
       if (nextToken) {
-        originalRequest.headers = {
-          ...(originalRequest.headers || {}),
-          Authorization: `Bearer ${nextToken}`,
-        };
+        const headers = AxiosHeaders.from(originalRequest.headers as AxiosHeaders | undefined);
+        headers.set('Authorization', `Bearer ${nextToken}`);
+        originalRequest.headers = headers;
         return api(originalRequest);
       }
 

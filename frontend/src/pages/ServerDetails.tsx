@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { api } from '../services/api';
+import { api, extractApiError } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 import { buildTelemetryWsUrl, useWebSocket } from '../hooks/useWebSocket';
 import { Alert, AlertThreshold, PollResult, Server, ServerMetric } from '../types';
@@ -36,6 +36,7 @@ export const ServerDetails: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const { token, hasPermission } = useAuth();
   const [server, setServer] = useState<Server | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [latestMetric, setLatestMetric] = useState<ServerMetric | null>(null);
   const [history, setHistory] = useState<ServerMetric[]>([]);
   const [serverAlerts, setServerAlerts] = useState<Alert[]>([]);
@@ -56,6 +57,7 @@ export const ServerDetails: React.FC = () => {
     try {
       const serverRes = await api.get<Server>(`/servers/${id}`);
       setServer(serverRes.data);
+      setLoadError(null);
       const [latestRes, historyRes, alertsRes, thresholdRes] = await Promise.allSettled([
         api.get<ServerMetric>(`/monitoring/${id}`),
         api.get<ServerMetric[]>(`/monitoring/${id}/history?limit=25`),
@@ -67,7 +69,7 @@ export const ServerDetails: React.FC = () => {
       if (alertsRes.status === 'fulfilled') setServerAlerts(alertsRes.value.data);
       if (thresholdRes.status === 'fulfilled') setThresholdForm(thresholdRes.value.data);
     } catch (err) {
-      console.error(err);
+      setLoadError(extractApiError(err, 'Failed to load server details'));
     }
   }, [id]);
 
@@ -121,7 +123,7 @@ export const ServerDetails: React.FC = () => {
       setThresholdMsg('Saved custom alert thresholds for this host.');
       await fetchServerDetails();
     } catch (err: any) {
-      setThresholdMsg(err.response?.data?.detail || 'Failed to save server thresholds');
+      setThresholdMsg(extractApiError(err, 'Failed to save server thresholds'));
     } finally {
       setSavingThresholds(false);
     }
@@ -147,6 +149,19 @@ export const ServerDetails: React.FC = () => {
       fetchServerDetails();
     }
   }, [wsEvent, id, fetchServerDetails]);
+
+  if (loadError) {
+    return (
+      <div className="space-y-4">
+        <div className="p-4 rounded-xl bg-rose-950/60 border border-rose-800 text-rose-200 text-sm">
+          {loadError}
+        </div>
+        <Link to="/servers" className="inline-flex items-center gap-2 text-xs text-blue-400 hover:underline">
+          <ArrowLeft className="w-4 h-4" /> Back to Servers
+        </Link>
+      </div>
+    );
+  }
 
   if (!server) {
     return <div className="text-slate-400 text-sm">Loading server details...</div>;

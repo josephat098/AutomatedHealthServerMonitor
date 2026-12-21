@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
-import { api } from '../services/api';
+import { api, extractApiError } from '../services/api';
 import { ShieldCheck, Lock, User, AlertCircle } from 'lucide-react';
 
 export const Login: React.FC = () => {
@@ -29,7 +29,7 @@ export const Login: React.FC = () => {
       login(res.data.access_token, res.data.user, res.data.refresh_token);
       navigate('/');
     } catch (err: any) {
-      setError(err.response?.data?.detail || 'Invalid username or password');
+      setError(extractApiError(err, 'Invalid username or password'));
     } finally {
       setLoading(false);
     }
