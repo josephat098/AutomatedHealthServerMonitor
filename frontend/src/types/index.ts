@@ -197,3 +197,48 @@ export interface NotificationSettings {
   discord_enabled: boolean;
   channels: string[];
 }
+
+export type AssistantMode = 'llm' | 'builtin';
+
+export interface AssistantToolTrace {
+  tool: string;
+  status: 'ok' | 'blocked' | 'error';
+  summary: string;
+}
+
+export interface AssistantChatMessage {
+  id: string;
+  role: 'user' | 'assistant';
+  content: string;
+  created_at: string;
+  in_scope?: boolean;
+  mode?: AssistantMode;
+  model?: string | null;
+  tools_used?: AssistantToolTrace[];
+  suggestions?: string[];
+  fallback_used?: boolean;
+  note?: string | null;
+  isError?: boolean;
+}
+
+export interface AssistantChatResponse {
+  reply: string;
+  in_scope: boolean;
+  mode: AssistantMode;
+  model?: string | null;
+  tools_used: AssistantToolTrace[];
+  suggestions: string[];
+  fallback_used: boolean;
+  note?: string | null;
+  created_at: string;
+}
+
+export interface AssistantStatus {
+  available: boolean;
+  mode: AssistantMode;
+  llm_configured: boolean;
+  model?: string | null;
+  scope_description: string;
+  capabilities: string[];
+  suggested_questions: string[];
+}

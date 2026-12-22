@@ -26,19 +26,33 @@ from agent.integration_hook import (
     on_health_alert_triggered,
     schedule_sre_investigation,
 )
+from agent.chat_agent import (
+    CHAT_TOOL_SCHEMAS,
+    ChatAgentConfig,
+    SystemChatAgent,
+    check_system_scope,
+    execute_chat_tool_call,
+    is_llm_configured,
+)
 
 __all__ = [
     "APPROVED_DIAGNOSTIC_COMMANDS",
     "AgentConfig",
     "AlertPayload",
     "AutonomousSREAgent",
+    "CHAT_TOOL_SCHEMAS",
+    "ChatAgentConfig",
     "CommandSecurityError",
     "DIAGNOSTIC_TOOL_SCHEMAS",
     "DiagnosticCheckName",
     "IncidentReport",
     "MAX_STEPS",
     "OpenAICompatibleLLMClient",
+    "SystemChatAgent",
+    "check_system_scope",
+    "execute_chat_tool_call",
     "get_recent_metrics",
+    "is_llm_configured",
     "on_health_alert_triggered",
     "run_readonly_diagnostic",
     "schedule_sre_investigation",

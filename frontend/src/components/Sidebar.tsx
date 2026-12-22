@@ -8,6 +8,7 @@ import {
   Flame,
   FileBarChart,
   Bell,
+  Bot,
   Users,
   Settings,
   ShieldCheck
@@ -21,6 +22,7 @@ const navigation = [
   { name: 'Incidents', href: '/incidents', icon: Flame },
   { name: 'Reports', href: '/reports', icon: FileBarChart },
   { name: 'Notifications', href: '/notifications', icon: Bell },
+  { name: 'AI Assistant', href: '/assistant', icon: Bot },
   { name: 'User Management', href: '/users', icon: Users },
   { name: 'Settings', href: '/settings', icon: Settings },
 ];

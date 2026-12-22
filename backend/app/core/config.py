@@ -177,6 +177,15 @@ class Settings(BaseSettings):
     TELEGRAM_DEFAULT_CHAT_ID: str = ""
     DISCORD_WEBHOOK_URL: str = ""
 
+    # AI System Assistant / Autonomous SRE Agent (OpenAI-compatible endpoint)
+    SRE_LLM_ENABLED: bool = True
+    SRE_LLM_BASE_URL: Optional[str] = None
+    SRE_LLM_API_KEY: str = ""
+    SRE_LLM_MODEL: str = "qwen2.5:7b-instruct"
+    SRE_LLM_TIMEOUT_SECONDS: float = 60.0
+    SRE_LLM_TEMPERATURE: float = 0.1
+    SRE_MAX_STEPS: int = 5
+
     # Initial Super Administrator Setup
     FIRST_SUPERADMIN_EMAIL: str = "admin@servermonitor.local"
     FIRST_SUPERADMIN_USERNAME: str = "superadmin"

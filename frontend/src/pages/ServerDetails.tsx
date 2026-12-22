@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { api, extractApiError } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
+import { useAssistant } from '../contexts/AssistantContext';
 import { buildTelemetryWsUrl, useWebSocket } from '../hooks/useWebSocket';
 import { Alert, AlertThreshold, PollResult, Server, ServerMetric } from '../types';
 import { StatusBadge } from '../components/StatusBadge';
@@ -20,7 +21,8 @@ import {
   Terminal,
   Sliders,
   Save,
-  RotateCcw
+  RotateCcw,
+  Bot
 } from 'lucide-react';
 import {
   AreaChart,
@@ -35,6 +37,7 @@ import {
 export const ServerDetails: React.FC = () => {
   const { id } = useParams<{ id: string }>();
   const { token, hasPermission } = useAuth();
+  const { openDrawerWithServer } = useAssistant();
   const [server, setServer] = useState<Server | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [latestMetric, setLatestMetric] = useState<ServerMetric | null>(null);
@@ -193,40 +196,50 @@ export const ServerDetails: React.FC = () => {
           </div>
         </div>
 
-        {canPoll && (
-          <div className="flex flex-wrap items-center gap-2">
-            <button
-              onClick={handleTestConnection}
-              disabled={testing}
-              className="flex items-center gap-2 px-3.5 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 rounded-lg text-xs font-medium transition"
-            >
-              <Activity className={`w-4 h-4 ${testing ? 'animate-spin' : ''}`} />
-              {testing ? 'Testing SSH...' : 'Test SSH'}
-            </button>
-            <button
-              onClick={() => handlePollMetrics(false)}
-              disabled={polling}
-              className="flex items-center gap-2 px-3.5 py-2 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white rounded-lg text-xs font-medium transition"
-            >
-              <Play className="w-4 h-4" />
-              {polling ? 'Polling...' : 'Poll Metrics (SSH)'}
-            </button>
-            <button
-              onClick={() => handlePollMetrics(true, 'normal')}
-              disabled={polling}
-              className="flex items-center gap-1.5 px-3 py-2 bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/30 text-emerald-300 rounded-lg text-xs font-medium transition"
-            >
-              <Zap className="w-3.5 h-3.5" /> Sim Normal
-            </button>
-            <button
-              onClick={() => handlePollMetrics(true, 'critical')}
-              disabled={polling}
-              className="flex items-center gap-1.5 px-3 py-2 bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/30 text-rose-300 rounded-lg text-xs font-medium transition"
-            >
-              <Zap className="w-3.5 h-3.5" /> Sim Critical Alert
-            </button>
-          </div>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => openDrawerWithServer(server.id)}
+            className="flex items-center gap-1.5 px-3.5 py-2 bg-blue-600/15 hover:bg-blue-600/25 border border-blue-500/30 text-blue-300 rounded-lg text-xs font-medium transition"
+          >
+            <Bot className="w-4 h-4" />
+            Ask AI
+          </button>
+          {canPoll && (
+            <>
+              <button
+                onClick={handleTestConnection}
+                disabled={testing}
+                className="flex items-center gap-2 px-3.5 py-2 bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 rounded-lg text-xs font-medium transition"
+              >
+                <Activity className={`w-4 h-4 ${testing ? 'animate-spin' : ''}`} />
+                {testing ? 'Testing SSH...' : 'Test SSH'}
+              </button>
+              <button
+                onClick={() => handlePollMetrics(false)}
+                disabled={polling}
+                className="flex items-center gap-2 px-3.5 py-2 bg-blue-600 hover:bg-blue-500 disabled:opacity-50 text-white rounded-lg text-xs font-medium transition"
+              >
+                <Play className="w-4 h-4" />
+                {polling ? 'Polling...' : 'Poll Metrics (SSH)'}
+              </button>
+              <button
+                onClick={() => handlePollMetrics(true, 'normal')}
+                disabled={polling}
+                className="flex items-center gap-1.5 px-3 py-2 bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/30 text-emerald-300 rounded-lg text-xs font-medium transition"
+              >
+                <Zap className="w-3.5 h-3.5" /> Sim Normal
+              </button>
+              <button
+                onClick={() => handlePollMetrics(true, 'critical')}
+                disabled={polling}
+                className="flex items-center gap-1.5 px-3 py-2 bg-rose-600/20 hover:bg-rose-600/30 border border-rose-500/30 text-rose-300 rounded-lg text-xs font-medium transition"
+              >
+                <Zap className="w-3.5 h-3.5" /> Sim Critical Alert
+              </button>
+            </>
+          )}
+        </div>
       </div>
 
       {server.last_error && (

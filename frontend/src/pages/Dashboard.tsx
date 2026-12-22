@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { api } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
+import { useAssistant } from '../contexts/AssistantContext';
 import { buildTelemetryWsUrl, useWebSocket } from '../hooks/useWebSocket';
 import { Alert, OverviewStats, Server, TimeseriesPoint } from '../types';
 import { StatCard } from '../components/StatCard';
@@ -13,7 +14,8 @@ import {
   Plus,
   RefreshCw,
   Activity,
-  Wifi
+  Wifi,
+  Bot
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import {
@@ -28,6 +30,7 @@ import {
 
 export const Dashboard: React.FC = () => {
   const { token, hasPermission } = useAuth();
+  const { openDrawer } = useAssistant();
   const [stats, setStats] = useState<OverviewStats | null>(null);
   const [servers, setServers] = useState<Server[]>([]);
   const [series, setSeries] = useState<TimeseriesPoint[]>([]);
@@ -91,6 +94,14 @@ export const Dashboard: React.FC = () => {
           <p className="text-sm text-slate-400">Real-time health telemetry across monitored Linux hosts</p>
         </div>
         <div className="flex items-center gap-3">
+          <button
+            type="button"
+            onClick={openDrawer}
+            className="flex items-center gap-2 px-3.5 py-2 bg-blue-600/15 hover:bg-blue-600/25 text-blue-300 rounded-lg text-sm font-medium border border-blue-500/30 transition"
+          >
+            <Bot className="w-4 h-4" />
+            Ask AI
+          </button>
           <button
             onClick={fetchDashboardData}
             className="flex items-center gap-2 px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-sm font-medium border border-slate-700 transition"

@@ -10,6 +10,7 @@ from app.api.v1.endpoints import (
     incidents,
     notifications,
     reports,
+    assistant,
 )
 
 api_router = APIRouter()
@@ -24,3 +25,4 @@ api_router.include_router(alerts.router, prefix="/alerts", tags=["Alerts & Thres
 api_router.include_router(incidents.router, prefix="/incidents", tags=["Incident Management"])
 api_router.include_router(notifications.router, prefix="/notifications", tags=["Notification Channels"])
 api_router.include_router(reports.router, prefix="/reports", tags=["Reports & Analytics"])
+api_router.include_router(assistant.router, prefix="/assistant", tags=["AI System Assistant"])
