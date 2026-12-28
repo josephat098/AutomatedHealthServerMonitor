@@ -94,7 +94,7 @@ export const Users: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-slate-100">User & Access Management</h2>
+          <h2 className="text-lg sm:text-xl font-bold text-slate-100">User & Access Management</h2>
           <p className="text-sm text-slate-400">Manage role-based access control accounts and review security audit logs</p>
         </div>
         {canCreate && (
@@ -162,20 +162,20 @@ export const Users: React.FC = () => {
       )}
 
       <div className="bg-slate-900/80 border border-slate-800 rounded-xl overflow-hidden">
-        <div className="p-5 border-b border-slate-800 flex items-center gap-3">
-          <Shield className="w-5 h-5 text-blue-400" />
+        <div className="p-4 sm:p-5 border-b border-slate-800 flex items-center gap-3">
+          <Shield className="w-5 h-5 text-blue-400 flex-shrink-0" />
           <h3 className="font-semibold text-slate-100 text-sm">System Users & Security Principals</h3>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm text-slate-300">
+          <table className="w-full text-left text-sm text-slate-300 whitespace-nowrap">
             <thead className="bg-slate-950/50 text-xs uppercase font-medium text-slate-400 border-b border-slate-800">
               <tr>
-                <th className="px-6 py-3">Username</th>
-                <th className="px-6 py-3">Email</th>
-                <th className="px-6 py-3">Role</th>
-                <th className="px-6 py-3">Status</th>
-                { (canUpdate || canDelete) && <th className="px-6 py-3 text-right">Actions</th> }
+                <th className="px-4 sm:px-6 py-3">Username</th>
+                <th className="px-4 sm:px-6 py-3">Email</th>
+                <th className="px-4 sm:px-6 py-3">Role</th>
+                <th className="px-4 sm:px-6 py-3">Status</th>
+                { (canUpdate || canDelete) && <th className="px-4 sm:px-6 py-3 text-right">Actions</th> }
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800">
@@ -184,12 +184,12 @@ export const Users: React.FC = () => {
                 const roleName = u.role?.name || 'viewer';
                 return (
                   <tr key={u.id} className="hover:bg-slate-800/40 transition">
-                    <td className="px-6 py-4 font-medium text-slate-100">
+                    <td className="px-4 sm:px-6 py-4 font-medium text-slate-100">
                       {u.username}
                       {isSelf && <span className="ml-2 text-[10px] text-blue-400">(You)</span>}
                     </td>
-                    <td className="px-6 py-4 font-mono text-xs text-slate-400">{u.email}</td>
-                    <td className="px-6 py-4 text-xs">
+                    <td className="px-4 sm:px-6 py-4 font-mono text-xs text-slate-400">{u.email}</td>
+                    <td className="px-4 sm:px-6 py-4 text-xs">
                       {canUpdate && !isSelf && roleName !== 'super_admin' ? (
                         <select
                           value={roleName}
@@ -206,7 +206,7 @@ export const Users: React.FC = () => {
                         </span>
                       )}
                     </td>
-                    <td className="px-6 py-4 text-xs">
+                    <td className="px-4 sm:px-6 py-4 text-xs">
                       {canUpdate && !isSelf && roleName !== 'super_admin' ? (
                         <button
                           onClick={() => handleUpdateUser(u, { is_active: !u.is_active })}
@@ -225,7 +225,7 @@ export const Users: React.FC = () => {
                       )}
                     </td>
                     {(canUpdate || canDelete) && (
-                      <td className="px-6 py-4 text-right">
+                      <td className="px-4 sm:px-6 py-4 text-right">
                         {canDelete && !isSelf && roleName !== 'super_admin' && (
                           <button
                             onClick={() => handleDeleteUser(u)}
@@ -247,49 +247,49 @@ export const Users: React.FC = () => {
 
       {canReadAudit && (
         <div className="bg-slate-900/80 border border-slate-800 rounded-xl overflow-hidden">
-          <div className="p-5 border-b border-slate-800 flex items-center justify-between">
+          <div className="p-4 sm:p-5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-3">
-              <ScrollText className="w-5 h-5 text-emerald-400" />
+              <ScrollText className="w-5 h-5 text-emerald-400 flex-shrink-0" />
               <h3 className="font-semibold text-slate-100 text-sm">Recent Security Audit Trail</h3>
             </div>
             <button
               onClick={loadAuditLogs}
-              className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-slate-200"
+              className="flex items-center gap-1.5 text-xs text-slate-400 hover:text-slate-200 whitespace-nowrap"
             >
               <RefreshCw className="w-3.5 h-3.5" /> Refresh
             </button>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-slate-300">
+            <table className="w-full text-left text-xs text-slate-300 whitespace-nowrap">
               <thead className="bg-slate-950/50 uppercase font-medium text-slate-400 border-b border-slate-800">
                 <tr>
-                  <th className="px-6 py-3">Timestamp</th>
-                  <th className="px-6 py-3">Action</th>
-                  <th className="px-6 py-3">Resource</th>
-                  <th className="px-6 py-3">Source IP</th>
-                  <th className="px-6 py-3">Details</th>
+                  <th className="px-4 sm:px-6 py-3">Timestamp</th>
+                  <th className="px-4 sm:px-6 py-3">Action</th>
+                  <th className="px-4 sm:px-6 py-3">Resource</th>
+                  <th className="px-4 sm:px-6 py-3">Source IP</th>
+                  <th className="px-4 sm:px-6 py-3">Details</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800">
                 {auditLogs.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="px-6 py-6 text-center text-slate-500">
+                    <td colSpan={5} className="px-4 sm:px-6 py-6 text-center text-slate-500 whitespace-normal">
                       No audit events logged yet.
                     </td>
                   </tr>
                 ) : (
                   auditLogs.map((log) => (
                     <tr key={log.id} className="hover:bg-slate-800/40">
-                      <td className="px-6 py-3 text-slate-400 whitespace-nowrap">
+                      <td className="px-4 sm:px-6 py-3 text-slate-400 whitespace-nowrap">
                         {new Date(log.created_at).toLocaleString()}
                       </td>
-                      <td className="px-6 py-3 font-mono text-blue-300">{log.action}</td>
-                      <td className="px-6 py-3 font-mono text-slate-400">
+                      <td className="px-4 sm:px-6 py-3 font-mono text-blue-300">{log.action}</td>
+                      <td className="px-4 sm:px-6 py-3 font-mono text-slate-400">
                         {log.resource_type}
                         {log.resource_id ? `#${log.resource_id}` : ''}
                       </td>
-                      <td className="px-6 py-3 font-mono text-slate-400">{log.ip_address || '—'}</td>
-                      <td className="px-6 py-3 text-slate-300 max-w-md truncate" title={log.details || ''}>
+                      <td className="px-4 sm:px-6 py-3 font-mono text-slate-400">{log.ip_address || '—'}</td>
+                      <td className="px-4 sm:px-6 py-3 text-slate-300 max-w-md truncate" title={log.details || ''}>
                         {log.details || '—'}
                       </td>
                     </tr>

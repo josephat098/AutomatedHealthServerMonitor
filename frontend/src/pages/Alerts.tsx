@@ -47,10 +47,10 @@ export const Alerts: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-slate-100">Threshold Breaches & Alerts</h2>
+          <h2 className="text-lg sm:text-xl font-bold text-slate-100">Threshold Breaches & Alerts</h2>
           <p className="text-sm text-slate-400">View triggered events, threshold violations, and manage acknowledgements</p>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <select
             value={severityFilter}
             onChange={(e) => setSeverityFilter(e.target.value)}
@@ -83,30 +83,30 @@ export const Alerts: React.FC = () => {
 
       <div className="bg-slate-900/80 border border-slate-800 rounded-xl overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm text-slate-300">
+          <table className="w-full text-left text-sm text-slate-300 whitespace-nowrap">
             <thead className="bg-slate-950/50 text-xs uppercase font-medium text-slate-400 border-b border-slate-800">
               <tr>
-                <th className="px-6 py-3">Severity</th>
-                <th className="px-6 py-3">Server</th>
-                <th className="px-6 py-3">Metric</th>
-                <th className="px-6 py-3">Current / Threshold</th>
-                <th className="px-6 py-3">Message</th>
-                <th className="px-6 py-3">Status</th>
-                <th className="px-6 py-3">Triggered At</th>
-                <th className="px-6 py-3 text-right">Action</th>
+                <th className="px-4 sm:px-6 py-3">Severity</th>
+                <th className="px-4 sm:px-6 py-3">Server</th>
+                <th className="px-4 sm:px-6 py-3">Metric</th>
+                <th className="px-4 sm:px-6 py-3">Current / Threshold</th>
+                <th className="px-4 sm:px-6 py-3">Message</th>
+                <th className="px-4 sm:px-6 py-3">Status</th>
+                <th className="px-4 sm:px-6 py-3">Triggered At</th>
+                <th className="px-4 sm:px-6 py-3 text-right">Action</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800">
               {alerts.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-6 py-10 text-center text-slate-500">
+                  <td colSpan={8} className="px-4 sm:px-6 py-10 text-center text-slate-500 whitespace-normal">
                     No alerts matching filter. All systems operational within safe parameters.
                   </td>
                 </tr>
               ) : (
                 alerts.map((a) => (
                   <tr key={a.id} className="hover:bg-slate-800/40 transition">
-                    <td className="px-6 py-4">
+                    <td className="px-4 sm:px-6 py-4">
                       <span className={`px-2 py-0.5 rounded text-xs uppercase font-bold ${
                         a.severity === 'critical'
                           ? 'bg-rose-950 text-rose-400 border border-rose-800'
@@ -115,17 +115,17 @@ export const Alerts: React.FC = () => {
                         {a.severity}
                       </span>
                     </td>
-                    <td className="px-6 py-4 text-xs">
+                    <td className="px-4 sm:px-6 py-4 text-xs">
                       <Link to={`/servers/${a.server_id}`} className="text-blue-400 hover:underline font-medium">
                         {a.server_name || `Server #${a.server_id}`}
                       </Link>
                     </td>
-                    <td className="px-6 py-4 font-medium text-slate-200">{a.metric_name}</td>
-                    <td className="px-6 py-4 font-mono text-xs">{a.current_value}% / {a.threshold_value}%</td>
-                    <td className="px-6 py-4 text-xs text-slate-300 max-w-xs truncate" title={a.message}>{a.message}</td>
-                    <td className="px-6 py-4 text-xs capitalize">{a.status}</td>
-                    <td className="px-6 py-4 text-xs text-slate-400">{new Date(a.created_at).toLocaleString()}</td>
-                    <td className="px-6 py-4 text-right">
+                    <td className="px-4 sm:px-6 py-4 font-medium text-slate-200">{a.metric_name}</td>
+                    <td className="px-4 sm:px-6 py-4 font-mono text-xs">{a.current_value}% / {a.threshold_value}%</td>
+                    <td className="px-4 sm:px-6 py-4 text-xs text-slate-300 max-w-xs truncate" title={a.message}>{a.message}</td>
+                    <td className="px-4 sm:px-6 py-4 text-xs capitalize">{a.status}</td>
+                    <td className="px-4 sm:px-6 py-4 text-xs text-slate-400">{new Date(a.created_at).toLocaleString()}</td>
+                    <td className="px-4 sm:px-6 py-4 text-right">
                       {canAcknowledge && a.status === 'active' && (
                         <button
                           onClick={() => acknowledgeAlert(a.id)}

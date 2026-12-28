@@ -10,11 +10,11 @@ export const Assistant: React.FC = () => {
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-blue-400">
+          <div className="w-10 h-10 rounded-xl bg-blue-600/20 border border-blue-500/40 flex items-center justify-center text-blue-400 flex-shrink-0">
             <Bot className="w-5 h-5" />
           </div>
-          <div>
-            <h2 className="text-xl font-bold text-slate-100">AI System Assistant</h2>
+          <div className="min-w-0">
+            <h2 className="text-lg sm:text-xl font-bold text-slate-100">AI System Assistant</h2>
             <p className="text-sm text-slate-400">
               Ask questions strictly about your servers, metrics, alerts, incidents, reports, and this platform
             </p>
@@ -42,7 +42,7 @@ export const Assistant: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
-        <div className="lg:col-span-3 bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden flex flex-col h-[calc(100vh-14rem)] min-h-[520px]">
+        <div className="lg:col-span-3 min-w-0 bg-slate-950 border border-slate-800 rounded-2xl overflow-hidden flex flex-col h-[calc(100vh-13rem)] supports-[height:100dvh]:h-[calc(100dvh-13rem)] min-h-[420px] lg:h-[calc(100vh-14rem)] lg:supports-[height:100dvh]:h-[calc(100dvh-14rem)] lg:min-h-[520px]">
           <AssistantChat variant="page" />
         </div>
 

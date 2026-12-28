@@ -24,14 +24,14 @@ export const StatCard: React.FC<StatCardProps> = ({
   };
 
   return (
-    <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-5 shadow-sm hover:border-slate-700 transition">
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-sm font-medium text-slate-400">{title}</p>
+    <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-4 sm:p-5 shadow-sm hover:border-slate-700 transition">
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <p className="text-sm font-medium text-slate-400 truncate">{title}</p>
           <p className="text-2xl font-bold text-slate-100 mt-1">{value}</p>
           {subtitle && <p className="text-xs text-slate-500 mt-1">{subtitle}</p>}
         </div>
-        <div className={`p-3 rounded-lg border ${colorMap[color]}`}>
+        <div className={`p-2.5 sm:p-3 rounded-lg border flex-shrink-0 ${colorMap[color]}`}>
           {icon}
         </div>
       </div>

@@ -28,7 +28,7 @@ export const AssistantDrawer: React.FC = () => {
         <button
           type="button"
           onClick={toggleDrawer}
-          className="fixed bottom-6 right-6 z-40 flex items-center gap-2 px-4 py-3 rounded-full bg-blue-600 hover:bg-blue-500 text-white shadow-xl shadow-blue-900/40 border border-blue-400/30 text-sm font-medium transition hover:scale-[1.02]"
+          className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-30 flex items-center gap-2 px-3.5 py-2.5 sm:px-4 sm:py-3 rounded-full bg-blue-600 hover:bg-blue-500 text-white shadow-xl shadow-blue-900/40 border border-blue-400/30 text-sm font-medium transition hover:scale-[1.02]"
           title="Open System AI Assistant"
           aria-label="Open System AI Assistant"
         >
@@ -42,7 +42,7 @@ export const AssistantDrawer: React.FC = () => {
           className={
             docked
               ? 'fixed inset-y-0 right-0 z-50 w-full sm:w-[520px] bg-slate-950 border-l border-slate-700/80 shadow-2xl shadow-black/60 flex flex-col overflow-hidden'
-              : 'fixed bottom-4 right-4 z-50 w-[calc(100vw-2rem)] sm:w-[440px] h-[640px] max-h-[calc(100vh-2rem)] bg-slate-950 border border-slate-700/80 rounded-2xl shadow-2xl shadow-black/60 flex flex-col overflow-hidden'
+              : 'fixed inset-0 sm:inset-auto sm:bottom-4 sm:right-4 z-50 w-full sm:w-[440px] h-screen supports-[height:100dvh]:h-dvh sm:h-[640px] sm:max-h-[calc(100vh-2rem)] sm:supports-[height:100dvh]:max-h-[calc(100dvh-2rem)] bg-slate-950 sm:border sm:border-slate-700/80 rounded-none sm:rounded-2xl shadow-2xl shadow-black/60 flex flex-col overflow-hidden'
           }
           role="dialog"
           aria-label="Server Monitor AI Assistant"

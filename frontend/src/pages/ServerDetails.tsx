@@ -180,16 +180,16 @@ export const ServerDetails: React.FC = () => {
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <Link to="/servers" className="p-2 bg-slate-900 border border-slate-800 rounded-lg text-slate-400 hover:text-white transition">
+        <div className="flex items-start sm:items-center gap-3 min-w-0">
+          <Link to="/servers" className="p-2 bg-slate-900 border border-slate-800 rounded-lg text-slate-400 hover:text-white transition flex-shrink-0">
             <ArrowLeft className="w-4 h-4" />
           </Link>
-          <div>
-            <div className="flex items-center gap-3">
-              <h2 className="text-xl font-bold text-slate-100">{server.name}</h2>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+              <h2 className="text-lg sm:text-xl font-bold text-slate-100 break-words">{server.name}</h2>
               <StatusBadge status={server.status} />
             </div>
-            <p className="text-xs text-slate-400 font-mono mt-0.5">
+            <p className="text-xs text-slate-400 font-mono mt-0.5 break-all">
               {server.ssh_username}@{server.hostname}:{server.ssh_port} • Interval: {server.monitoring_interval}s
               {server.tags ? ` • Tags: ${server.tags}` : ''}
             </p>
@@ -270,7 +270,7 @@ export const ServerDetails: React.FC = () => {
       )}
 
       {pollResult && (
-        <div className={`p-4 rounded-xl border flex items-center justify-between text-sm ${
+        <div className={`p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm ${
           pollResult.success
             ? 'bg-slate-900 border-slate-700 text-slate-200'
             : 'bg-rose-950/60 border-rose-800 text-rose-200'
@@ -284,14 +284,14 @@ export const ServerDetails: React.FC = () => {
             )}
           </div>
           {pollResult.alerts_triggered > 0 && (
-            <Link to="/alerts" className="px-3 py-1.5 rounded bg-amber-600 text-white text-xs font-medium hover:bg-amber-500">
+            <Link to="/alerts" className="self-start sm:self-auto px-3 py-1.5 rounded bg-amber-600 text-white text-xs font-medium hover:bg-amber-500 whitespace-nowrap">
               Inspect Alerts →
             </Link>
           )}
         </div>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-5">
           <div className="flex items-center justify-between text-slate-400 mb-2">
             <span className="text-xs font-medium uppercase tracking-wider">CPU Utilization</span>
@@ -353,15 +353,15 @@ export const ServerDetails: React.FC = () => {
         </div>
       </div>
 
-      <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-5">
+      <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-4 sm:p-5">
         <h3 className="font-semibold text-slate-100 text-base mb-1">Host Telemetry History</h3>
         <p className="text-xs text-slate-400 mb-4">Recent CPU, Memory, and Disk % snapshots for {server.name}</p>
         {chartData.length === 0 ? (
-          <div className="h-56 flex items-center justify-center text-sm text-slate-500 border border-dashed border-slate-800 rounded-lg">
+          <div className="h-52 sm:h-56 flex items-center justify-center text-center px-4 text-sm text-slate-500 border border-dashed border-slate-800 rounded-lg">
             Click &quot;Poll Metrics (SSH)&quot; or &quot;Sim Normal&quot; above to collect telemetry samples.
           </div>
         ) : (
-          <div className="h-64 w-full">
+          <div className="h-56 sm:h-64 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={chartData}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
@@ -377,11 +377,11 @@ export const ServerDetails: React.FC = () => {
         )}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-5 space-y-3">
-          <div className="flex items-center justify-between">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+        <div className="min-w-0 bg-slate-900/80 border border-slate-800 rounded-xl p-4 sm:p-5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="font-semibold text-slate-100 text-sm flex items-center gap-2">
-              <Terminal className="w-4 h-4 text-blue-400" />
+              <Terminal className="w-4 h-4 text-blue-400 flex-shrink-0" />
               Process Snapshot {latestMetric?.running_processes_count ? `(${latestMetric.running_processes_count} running)` : ''}
             </h3>
             <span className="text-xs text-slate-500">Top CPU consumers</span>
@@ -414,10 +414,10 @@ export const ServerDetails: React.FC = () => {
         </div>
 
         {thresholdForm && (
-          <form onSubmit={handleSaveServerThresholds} className="bg-slate-900/80 border border-slate-800 rounded-xl p-5 space-y-4">
-            <div className="flex items-center justify-between">
+          <form onSubmit={handleSaveServerThresholds} className="min-w-0 bg-slate-900/80 border border-slate-800 rounded-xl p-4 sm:p-5 space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <h3 className="font-semibold text-slate-100 text-sm flex items-center gap-2">
-                <Sliders className="w-4 h-4 text-amber-400" />
+                <Sliders className="w-4 h-4 text-amber-400 flex-shrink-0" />
                 Host Threshold Override
               </h3>
               <span className="text-[11px] text-slate-400">
@@ -425,7 +425,7 @@ export const ServerDetails: React.FC = () => {
               </span>
             </div>
 
-            <div className="grid grid-cols-2 gap-3 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div>
                 <label className="block text-slate-400 mb-1">CPU Warn / Crit (%)</label>
                 <div className="flex gap-2">

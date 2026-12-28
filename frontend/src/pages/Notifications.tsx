@@ -41,7 +41,7 @@ export const Notifications: React.FC = () => {
   return (
     <div className="max-w-2xl mx-auto space-y-6">
       <div>
-        <h2 className="text-xl font-bold text-slate-100">Notification Channel Integrations</h2>
+        <h2 className="text-lg sm:text-xl font-bold text-slate-100">Notification Channel Integrations</h2>
         <p className="text-sm text-slate-400">Dispatch instant incident & recovery alerts to Telegram and Discord</p>
       </div>
 
@@ -85,10 +85,10 @@ export const Notifications: React.FC = () => {
         </div>
       )}
 
-      <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-6 space-y-5">
+      <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-4 sm:p-6 space-y-5">
         <div>
           <label className="block text-xs font-medium text-slate-400 mb-1">Select Channel</label>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <button
               type="button"
               onClick={() => setChannel('telegram')}

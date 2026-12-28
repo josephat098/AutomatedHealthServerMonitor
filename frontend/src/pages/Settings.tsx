@@ -67,11 +67,11 @@ export const Settings: React.FC = () => {
   return (
     <div className="max-w-3xl space-y-6">
       <div>
-        <h2 className="text-xl font-bold text-slate-100">Global System Settings</h2>
+        <h2 className="text-lg sm:text-xl font-bold text-slate-100">Global System Settings</h2>
         <p className="text-sm text-slate-400">Configure global alert thresholds and personal account security</p>
       </div>
 
-      <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-6 space-y-6">
+      <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-4 sm:p-6 space-y-6">
         <div>
           <h3 className="text-sm font-semibold text-slate-200 mb-3 flex items-center gap-2">
             <Bell className="w-4 h-4 text-blue-400" /> Default Resource Thresholds (%)
@@ -192,7 +192,7 @@ export const Settings: React.FC = () => {
         )}
       </div>
 
-      <form onSubmit={handleChangePassword} className="bg-slate-900/80 border border-slate-800 rounded-xl p-6 space-y-4">
+      <form onSubmit={handleChangePassword} className="bg-slate-900/80 border border-slate-800 rounded-xl p-4 sm:p-6 space-y-4">
         <h3 className="text-sm font-semibold text-slate-200 flex items-center gap-2">
           <KeyRound className="w-4 h-4 text-amber-400" /> Change Account Password
         </h3>

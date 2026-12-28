@@ -77,8 +77,8 @@ export const Dashboard: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2.5">
-            <h2 className="text-xl font-bold text-slate-100">Infrastructure Overview</h2>
+          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+            <h2 className="text-lg sm:text-xl font-bold text-slate-100">Infrastructure Overview</h2>
             <span
               className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium border ${
                 wsConnected
@@ -93,7 +93,7 @@ export const Dashboard: React.FC = () => {
           </div>
           <p className="text-sm text-slate-400">Real-time health telemetry across monitored Linux hosts</p>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <button
             type="button"
             onClick={openDrawer}
@@ -122,13 +122,13 @@ export const Dashboard: React.FC = () => {
       </div>
 
       {error && (
-        <div className="bg-rose-950/50 border border-rose-800/80 rounded-xl p-4 text-rose-200 text-sm flex items-center justify-between">
+        <div className="bg-rose-950/50 border border-rose-800/80 rounded-xl p-4 text-rose-200 text-sm flex flex-wrap items-center justify-between gap-2">
           <span>{error}</span>
           <button onClick={fetchDashboardData} className="underline hover:text-white">Retry</button>
         </div>
       )}
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <StatCard
           title="Total Monitored"
           value={stats?.total_servers ?? 0}
@@ -159,14 +159,14 @@ export const Dashboard: React.FC = () => {
         />
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="lg:col-span-2 bg-slate-900/80 border border-slate-800 rounded-xl p-5">
-          <div className="flex items-center justify-between mb-4">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
+        <div className="lg:col-span-2 min-w-0 bg-slate-900/80 border border-slate-800 rounded-xl p-4 sm:p-5">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
             <div>
               <h3 className="font-semibold text-slate-100 text-base">Cluster Aggregate Telemetry</h3>
               <p className="text-xs text-slate-400">Live CPU, Memory, and Disk % recorded from polled nodes</p>
             </div>
-            <div className="flex items-center gap-4 text-xs font-medium">
+            <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-xs font-medium">
               <span className="flex items-center gap-1.5 text-blue-400">
                 <span className="w-2.5 h-2.5 rounded-full bg-blue-500" /> CPU %
               </span>
@@ -180,7 +180,7 @@ export const Dashboard: React.FC = () => {
           </div>
 
           {series.length === 0 ? (
-            <div className="h-64 flex flex-col items-center justify-center text-slate-500 border border-dashed border-slate-800 rounded-lg">
+            <div className="h-56 sm:h-64 flex flex-col items-center justify-center text-center px-4 text-slate-500 border border-dashed border-slate-800 rounded-lg">
               <Activity className="w-7 h-7 mb-2 text-slate-600" />
               <p className="text-sm">No telemetry samples collected yet.</p>
               <Link to="/monitoring" className="text-xs text-blue-400 hover:underline mt-1">
@@ -188,7 +188,7 @@ export const Dashboard: React.FC = () => {
               </Link>
             </div>
           ) : (
-            <div className="h-64 w-full">
+            <div className="h-56 sm:h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={series}>
                   <defs>
@@ -216,7 +216,7 @@ export const Dashboard: React.FC = () => {
           )}
         </div>
 
-        <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-5 flex flex-col justify-between">
+        <div className="min-w-0 bg-slate-900/80 border border-slate-800 rounded-xl p-4 sm:p-5 flex flex-col justify-between">
           <div>
             <h3 className="font-semibold text-slate-100 text-base mb-1">Fleet State & Alerts</h3>
             <p className="text-xs text-slate-400 mb-4">Operational status categorization</p>
@@ -268,57 +268,57 @@ export const Dashboard: React.FC = () => {
       </div>
 
       <div className="bg-slate-900/80 border border-slate-800 rounded-xl overflow-hidden">
-        <div className="p-5 border-b border-slate-800 flex items-center justify-between">
+        <div className="p-4 sm:p-5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="font-semibold text-slate-100 text-base">Monitored Remote Hosts</h3>
             <p className="text-xs text-slate-400">Configured SSH connectivity and status check</p>
           </div>
-          <Link to="/servers" className="text-xs font-medium text-blue-400 hover:text-blue-300">
+          <Link to="/servers" className="text-xs font-medium text-blue-400 hover:text-blue-300 whitespace-nowrap">
             View all servers →
           </Link>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm text-slate-300">
+          <table className="w-full text-left text-sm text-slate-300 whitespace-nowrap">
             <thead className="bg-slate-950/50 text-xs uppercase font-medium text-slate-400 border-b border-slate-800">
               <tr>
-                <th className="px-6 py-3">Server Name</th>
-                <th className="px-6 py-3">Endpoint</th>
-                <th className="px-6 py-3">Auth Type</th>
-                <th className="px-6 py-3">Status</th>
-                <th className="px-6 py-3">Last Polled</th>
-                <th className="px-6 py-3 text-right">Actions</th>
+                <th className="px-4 sm:px-6 py-3">Server Name</th>
+                <th className="px-4 sm:px-6 py-3">Endpoint</th>
+                <th className="px-4 sm:px-6 py-3">Auth Type</th>
+                <th className="px-4 sm:px-6 py-3">Status</th>
+                <th className="px-4 sm:px-6 py-3">Last Polled</th>
+                <th className="px-4 sm:px-6 py-3 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800">
               {servers.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-6 py-8 text-center text-slate-500">
+                  <td colSpan={6} className="px-4 sm:px-6 py-8 text-center text-slate-500 whitespace-normal">
                     No servers registered yet. Click &quot;Add Server&quot; to begin remote health monitoring.
                   </td>
                 </tr>
               ) : (
                 servers.slice(0, 5).map((server) => (
                   <tr key={server.id} className="hover:bg-slate-800/40 transition">
-                    <td className="px-6 py-4 font-medium text-slate-100 flex items-center gap-2">
-                      <ServerIcon className="w-4 h-4 text-slate-500" />
+                    <td className="px-4 sm:px-6 py-4 font-medium text-slate-100 flex items-center gap-2">
+                      <ServerIcon className="w-4 h-4 text-slate-500 flex-shrink-0" />
                       {server.name}
                     </td>
-                    <td className="px-6 py-4 font-mono text-xs text-slate-400">
+                    <td className="px-4 sm:px-6 py-4 font-mono text-xs text-slate-400">
                       {server.ssh_username}@{server.hostname}:{server.ssh_port}
                     </td>
-                    <td className="px-6 py-4 text-xs">
+                    <td className="px-4 sm:px-6 py-4 text-xs">
                       <span className="uppercase font-mono bg-slate-800 px-2 py-0.5 rounded text-slate-300">
                         {server.auth_type}
                       </span>
                     </td>
-                    <td className="px-6 py-4">
+                    <td className="px-4 sm:px-6 py-4">
                       <StatusBadge status={server.status} />
                     </td>
-                    <td className="px-6 py-4 text-xs text-slate-400">
+                    <td className="px-4 sm:px-6 py-4 text-xs text-slate-400">
                       {server.last_check_at ? new Date(server.last_check_at).toLocaleTimeString() : 'Never'}
                     </td>
-                    <td className="px-6 py-4 text-right">
+                    <td className="px-4 sm:px-6 py-4 text-right">
                       <Link
                         to={`/servers/${server.id}`}
                         className="text-xs font-medium text-blue-400 hover:text-blue-300"

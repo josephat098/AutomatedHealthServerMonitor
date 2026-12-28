@@ -74,8 +74,8 @@ export const Monitoring: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2.5">
-            <h2 className="text-xl font-bold text-slate-100">Live Resource Telemetry</h2>
+          <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
+            <h2 className="text-lg sm:text-xl font-bold text-slate-100">Live Resource Telemetry</h2>
             <span
               className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium border ${
                 wsConnected
@@ -99,27 +99,29 @@ export const Monitoring: React.FC = () => {
       </div>
 
       {notice && (
-        <div className="p-3.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-200 flex items-center justify-between">
+        <div className="p-3.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <span>{notice}</span>
-          <Link to="/alerts" className="text-blue-400 hover:underline ml-3 flex items-center gap-1">
+          <Link to="/alerts" className="text-blue-400 hover:underline sm:ml-3 flex items-center gap-1 whitespace-nowrap">
             <AlertTriangle className="w-3.5 h-3.5" /> View Alerts
           </Link>
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
         {servers.map((s) => {
           const metric = latestMetrics[s.id];
           const isBusy = pollingId === s.id;
           return (
-            <div key={s.id} className="bg-slate-900/80 border border-slate-800 rounded-xl p-5 space-y-4">
-              <div className="flex items-center justify-between">
-                <Link to={`/servers/${s.id}`} className="font-semibold text-slate-200 hover:text-blue-400">
+            <div key={s.id} className="bg-slate-900/80 border border-slate-800 rounded-xl p-4 sm:p-5 space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <Link to={`/servers/${s.id}`} className="font-semibold text-slate-200 hover:text-blue-400 truncate">
                   {s.name}
                 </Link>
-                <StatusBadge status={s.status} />
+                <div className="flex-shrink-0">
+                  <StatusBadge status={s.status} />
+                </div>
               </div>
-              <p className="font-mono text-xs text-slate-500">
+              <p className="font-mono text-xs text-slate-500 break-all">
                 {s.ssh_username}@{s.hostname}:{s.ssh_port}
               </p>
 

@@ -54,7 +54,7 @@ export const Reports: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-xl font-bold text-slate-100">Performance & Availability Reports</h2>
+          <h2 className="text-lg sm:text-xl font-bold text-slate-100">Performance & Availability Reports</h2>
           <p className="text-sm text-slate-400">Historical metrics aggregation, compliance uptime SLAs and outage summaries</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -98,35 +98,35 @@ export const Reports: React.FC = () => {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-4 sm:p-5">
           <p className="text-xs text-slate-400 font-medium">Availability SLA</p>
-          <p className="text-3xl font-bold text-emerald-400 mt-2">{summary?.average_uptime_percentage ?? 100}%</p>
+          <p className="text-2xl sm:text-3xl font-bold text-emerald-400 mt-2">{summary?.average_uptime_percentage ?? 100}%</p>
           <p className="text-xs text-slate-500 mt-1">{summary?.report_period || 'Live Snapshot'}</p>
         </div>
-        <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-5">
+        <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-4 sm:p-5">
           <p className="text-xs text-slate-400 font-medium">Mean Time To Recovery</p>
-          <p className="text-3xl font-bold text-cyan-400 mt-2">{summary?.mean_time_to_recovery_minutes ?? 0}m</p>
+          <p className="text-2xl sm:text-3xl font-bold text-cyan-400 mt-2">{summary?.mean_time_to_recovery_minutes ?? 0}m</p>
           <p className="text-xs text-slate-500 mt-1">
             Resolved incidents: {summary?.resolved_incidents ?? 0} / Open: {summary?.open_incidents ?? 0}
           </p>
         </div>
-        <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-5">
+        <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-4 sm:p-5">
           <p className="text-xs text-slate-400 font-medium">Window Alerts</p>
-          <p className="text-3xl font-bold text-amber-400 mt-2">{summary?.total_alerts ?? 0}</p>
+          <p className="text-2xl sm:text-3xl font-bold text-amber-400 mt-2">{summary?.total_alerts ?? 0}</p>
           <p className="text-xs text-slate-500 mt-1">
             Critical: {summary?.critical_alerts ?? 0} • Warning: {summary?.warning_alerts ?? 0}
           </p>
         </div>
-        <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-5">
+        <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-4 sm:p-5">
           <p className="text-xs text-slate-400 font-medium">Telemetry Samples</p>
-          <p className="text-3xl font-bold text-blue-400 mt-2">{summary?.window_metrics_collected ?? 0}</p>
+          <p className="text-2xl sm:text-3xl font-bold text-blue-400 mt-2">{summary?.window_metrics_collected ?? 0}</p>
           <p className="text-xs text-slate-500 mt-1">Offline hosts: {summary?.total_outages ?? 0}</p>
         </div>
       </div>
 
       <div className="bg-slate-900/80 border border-slate-800 rounded-xl overflow-hidden">
-        <div className="p-5 border-b border-slate-800 flex items-center justify-between">
+        <div className="p-4 sm:p-5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="font-semibold text-slate-100 text-base">Per-Host Resource & SLA Breakdown</h3>
             <p className="text-xs text-slate-400">Aggregated averages for {summary?.report_period || 'selected period'}</p>
@@ -134,42 +134,42 @@ export const Reports: React.FC = () => {
           {loading && <span className="text-xs text-slate-500">Refreshing...</span>}
         </div>
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm text-slate-300">
+          <table className="w-full text-left text-sm text-slate-300 whitespace-nowrap">
             <thead className="bg-slate-950/50 text-xs uppercase font-medium text-slate-400 border-b border-slate-800">
               <tr>
-                <th className="px-6 py-3">Host</th>
-                <th className="px-6 py-3">Status</th>
-                <th className="px-6 py-3">Polls</th>
-                <th className="px-6 py-3">Avg CPU</th>
-                <th className="px-6 py-3">Avg RAM</th>
-                <th className="px-6 py-3">Avg Disk</th>
-                <th className="px-6 py-3">Active Alerts</th>
-                <th className="px-6 py-3 text-right">SLA %</th>
+                <th className="px-4 sm:px-6 py-3">Host</th>
+                <th className="px-4 sm:px-6 py-3">Status</th>
+                <th className="px-4 sm:px-6 py-3">Polls</th>
+                <th className="px-4 sm:px-6 py-3">Avg CPU</th>
+                <th className="px-4 sm:px-6 py-3">Avg RAM</th>
+                <th className="px-4 sm:px-6 py-3">Avg Disk</th>
+                <th className="px-4 sm:px-6 py-3">Active Alerts</th>
+                <th className="px-4 sm:px-6 py-3 text-right">SLA %</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800">
               {!summary || summary.servers.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="px-6 py-8 text-center text-slate-500">
+                  <td colSpan={8} className="px-4 sm:px-6 py-8 text-center text-slate-500 whitespace-normal">
                     No servers registered yet.
                   </td>
                 </tr>
               ) : (
                 summary.servers.map((row) => (
                   <tr key={row.server_id} className="hover:bg-slate-800/40 transition">
-                    <td className="px-6 py-4">
+                    <td className="px-4 sm:px-6 py-4">
                       <Link to={`/servers/${row.server_id}`} className="font-medium text-blue-400 hover:underline">
                         {row.name}
                       </Link>
                       <p className="text-[11px] font-mono text-slate-500">{row.hostname}</p>
                     </td>
-                    <td className="px-6 py-4"><StatusBadge status={row.status} /></td>
-                    <td className="px-6 py-4 font-mono text-xs">{row.checks_count}</td>
-                    <td className="px-6 py-4 font-mono text-xs">{row.avg_cpu_percent}%</td>
-                    <td className="px-6 py-4 font-mono text-xs">{row.avg_memory_percent}%</td>
-                    <td className="px-6 py-4 font-mono text-xs">{row.avg_disk_percent}%</td>
-                    <td className="px-6 py-4 font-mono text-xs">{row.active_alerts}</td>
-                    <td className="px-6 py-4 text-right font-mono text-xs font-bold text-emerald-400">
+                    <td className="px-4 sm:px-6 py-4"><StatusBadge status={row.status} /></td>
+                    <td className="px-4 sm:px-6 py-4 font-mono text-xs">{row.checks_count}</td>
+                    <td className="px-4 sm:px-6 py-4 font-mono text-xs">{row.avg_cpu_percent}%</td>
+                    <td className="px-4 sm:px-6 py-4 font-mono text-xs">{row.avg_memory_percent}%</td>
+                    <td className="px-4 sm:px-6 py-4 font-mono text-xs">{row.avg_disk_percent}%</td>
+                    <td className="px-4 sm:px-6 py-4 font-mono text-xs">{row.active_alerts}</td>
+                    <td className="px-4 sm:px-6 py-4 text-right font-mono text-xs font-bold text-emerald-400">
                       {row.uptime_percentage}%
                     </td>
                   </tr>

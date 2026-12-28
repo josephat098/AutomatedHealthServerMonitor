@@ -36,12 +36,12 @@ export const Login: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+    <div className="min-h-screen supports-[height:100dvh]:min-h-dvh bg-slate-950 flex flex-col justify-center px-4 py-8 sm:py-12 sm:px-6 lg:px-8">
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
         <div className="w-12 h-12 rounded-xl bg-blue-600 flex items-center justify-center text-white mx-auto shadow-lg shadow-blue-500/20 mb-3">
           <ShieldCheck className="w-7 h-7" />
         </div>
-        <h2 className="text-2xl font-bold tracking-tight text-slate-100">
+        <h2 className="text-xl sm:text-2xl font-bold tracking-tight text-slate-100">
           Automated Server Health Monitor
         </h2>
         <p className="mt-1 text-xs text-slate-400">
@@ -49,8 +49,8 @@ export const Login: React.FC = () => {
         </p>
       </div>
 
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-slate-900 border border-slate-800 py-8 px-6 shadow-xl rounded-2xl sm:px-10">
+      <div className="mt-6 sm:mt-8 sm:mx-auto sm:w-full sm:max-w-md">
+        <div className="bg-slate-900 border border-slate-800 py-6 px-5 shadow-xl rounded-2xl sm:py-8 sm:px-10">
           {error && (
             <div className="mb-4 p-3 rounded-lg bg-rose-950/60 border border-rose-800 text-rose-300 text-xs flex items-center gap-2">
               <AlertCircle className="w-4 h-4 flex-shrink-0" />
@@ -70,7 +70,7 @@ export const Login: React.FC = () => {
                   required
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  className="pl-9 w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-sm text-slate-100 focus:outline-none focus:border-blue-500"
+                  className="pl-9 w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-base sm:text-sm text-slate-100 focus:outline-none focus:border-blue-500"
                 />
               </div>
             </div>
@@ -86,7 +86,7 @@ export const Login: React.FC = () => {
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="pl-9 w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-sm text-slate-100 focus:outline-none focus:border-blue-500"
+                  className="pl-9 w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-base sm:text-sm text-slate-100 focus:outline-none focus:border-blue-500"
                 />
               </div>
             </div>
