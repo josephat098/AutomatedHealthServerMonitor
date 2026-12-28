@@ -73,3 +73,6 @@ backend/logs/
 *.sublime-workspace
 .DS_Store
 Thumbs.db
+
+# Local Reference Documents
+Automated_Health_Server_Monitor_Frontend_Development_Prompt.docx

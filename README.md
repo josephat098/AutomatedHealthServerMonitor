@@ -109,12 +109,14 @@ automated-server-monitor/
 ## 5. Verification & Testing
 
 To run the automated backend test suite:
+
 ```powershell
 cd backend
 .\.venv\Scripts\python.exe -m pytest -v
 ```
 
 To type-check and build the frontend:
+
 ```powershell
 cd frontend
 npm.cmd run build
