@@ -67,14 +67,14 @@ export const Incidents: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-lg sm:text-xl font-bold text-slate-100">Incident Tracking & Resolution</h2>
-          <p className="text-sm text-slate-400">Escalated critical threshold breaches, investigation notes, and mitigation status</p>
+          <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100">Incident Tracking & Resolution</h2>
+          <p className="text-sm text-slate-600 dark:text-slate-400">Escalated critical threshold breaches, investigation notes, and mitigation status</p>
         </div>
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="px-3 py-2 bg-slate-900 border border-slate-700 text-slate-200 rounded-lg text-sm"
+            className="px-3 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-900 dark:text-slate-200 rounded-lg text-sm"
           >
             <option value="all">All Statuses</option>
             <option value="open">Open</option>
@@ -85,7 +85,7 @@ export const Incidents: React.FC = () => {
           </select>
           <button
             onClick={fetchIncidents}
-            className="flex items-center gap-2 px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-sm font-medium border border-slate-700 transition"
+            className="flex items-center gap-2 px-3.5 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 dark:border-slate-700 rounded-lg text-sm font-medium transition"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             Refresh
@@ -94,10 +94,10 @@ export const Incidents: React.FC = () => {
       </div>
 
       {incidents.length === 0 ? (
-        <div className="bg-slate-900/80 border border-slate-800 rounded-xl p-8 text-center text-slate-500">
-          <Flame className="w-8 h-8 text-slate-600 mx-auto mb-2" />
-          <p className="text-slate-400 font-medium">No system incidents recorded.</p>
-          <p className="text-xs text-slate-600 mt-1">Critical threshold breaches automatically create incidents here.</p>
+        <div className="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-xl p-8 text-center text-slate-500 shadow-sm">
+          <Flame className="w-8 h-8 text-slate-400 dark:text-slate-600 mx-auto mb-2" />
+          <p className="text-slate-700 dark:text-slate-400 font-medium">No system incidents recorded.</p>
+          <p className="text-xs text-slate-500 dark:text-slate-600 mt-1">Critical threshold breaches automatically create incidents here.</p>
         </div>
       ) : (
         <div className="space-y-3">
@@ -105,25 +105,25 @@ export const Incidents: React.FC = () => {
             const isExpanded = expandedId === inc.id;
             const isResolved = inc.status === 'resolved' || inc.status === 'closed';
             return (
-              <div key={inc.id} className="bg-slate-900/80 border border-slate-800 rounded-xl overflow-hidden">
+              <div key={inc.id} className="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm">
                 <div className="p-4 sm:p-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
                   <div className="space-y-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2.5">
                       <span className={`px-2 py-0.5 rounded text-xs uppercase font-semibold ${
                         isResolved
-                          ? 'bg-emerald-950 text-emerald-400 border border-emerald-800'
+                          ? 'bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950 dark:text-emerald-400 dark:border-emerald-800'
                           : inc.status === 'investigating'
-                          ? 'bg-amber-950 text-amber-400 border border-amber-800'
-                          : 'bg-rose-950 text-rose-400 border border-rose-800'
+                          ? 'bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-950 dark:text-amber-400 dark:border-amber-800'
+                          : 'bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-950 dark:text-rose-400 dark:border-rose-800'
                       }`}>
                         {inc.status}
                       </span>
-                      <h3 className="font-semibold text-slate-100 text-sm">{inc.title}</h3>
-                      <Link to={`/servers/${inc.server_id}`} className="text-xs text-blue-400 hover:underline">
+                      <h3 className="font-semibold text-slate-900 dark:text-slate-100 text-sm">{inc.title}</h3>
+                      <Link to={`/servers/${inc.server_id}`} className="text-xs text-blue-600 dark:text-blue-400 hover:underline">
                         ({inc.server_name || `Server #${inc.server_id}`})
                       </Link>
                     </div>
-                    <p className="text-xs text-slate-400">{inc.description}</p>
+                    <p className="text-xs text-slate-600 dark:text-slate-400">{inc.description}</p>
                     <p className="text-[11px] text-slate-500">
                       Opened {new Date(inc.created_at).toLocaleString()}
                       {inc.resolved_at ? ` • Resolved ${new Date(inc.resolved_at).toLocaleString()}` : ''}
@@ -136,7 +136,7 @@ export const Incidents: React.FC = () => {
                       <select
                         value={inc.status}
                         onChange={(e) => updateStatus(inc.id, e.target.value as IncidentStatus)}
-                        className="px-2.5 py-1.5 bg-slate-950 border border-slate-700 rounded-lg text-xs text-slate-200"
+                        className="px-2.5 py-1.5 bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-700 rounded-lg text-xs text-slate-900 dark:text-slate-200"
                       >
                         <option value="open">Open</option>
                         <option value="investigating">Investigating</option>
@@ -145,7 +145,7 @@ export const Incidents: React.FC = () => {
                     )}
                     <button
                       onClick={() => setExpandedId(isExpanded ? null : inc.id)}
-                      className="inline-flex items-center gap-1 px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-xs transition"
+                      className="inline-flex items-center gap-1 px-3 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 rounded-lg text-xs transition"
                     >
                       {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                       Details & Notes
@@ -154,15 +154,15 @@ export const Incidents: React.FC = () => {
                 </div>
 
                 {isExpanded && (
-                  <div className="border-t border-slate-800 bg-slate-950/60 p-4 sm:p-5 space-y-4">
+                  <div className="border-t border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-950/60 p-4 sm:p-5 space-y-4">
                     {inc.resolution_summary && (
-                      <div className="p-3 rounded-lg bg-emerald-950/30 border border-emerald-900/50 text-xs text-emerald-200">
+                      <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800 dark:bg-emerald-950/30 dark:border-emerald-900/50 text-xs dark:text-emerald-200">
                         <span className="font-semibold">Resolution Summary:</span> {inc.resolution_summary}
                       </div>
                     )}
 
                     <div className="space-y-2">
-                      <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-400">
+                      <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400">
                         Investigation Timeline
                       </h4>
                       {!inc.notes || inc.notes.length === 0 ? (
@@ -170,12 +170,12 @@ export const Incidents: React.FC = () => {
                       ) : (
                         <div className="space-y-2">
                           {inc.notes.map((n) => (
-                            <div key={n.id} className="p-3 rounded-lg bg-slate-900 border border-slate-800 text-xs">
-                              <div className="flex flex-wrap items-center justify-between gap-1 text-slate-400 mb-1">
-                                <span className="font-semibold text-slate-200">{n.author_username || `User #${n.user_id}`}</span>
+                            <div key={n.id} className="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs">
+                              <div className="flex flex-wrap items-center justify-between gap-1 text-slate-500 dark:text-slate-400 mb-1">
+                                <span className="font-semibold text-slate-800 dark:text-slate-200">{n.author_username || `User #${n.user_id}`}</span>
                                 <span>{new Date(n.created_at).toLocaleString()}</span>
                               </div>
-                              <p className="text-slate-300 break-words">{n.note}</p>
+                              <p className="text-slate-700 dark:text-slate-300 break-words">{n.note}</p>
                             </div>
                           ))}
                         </div>
@@ -183,14 +183,14 @@ export const Incidents: React.FC = () => {
                     </div>
 
                     {canManage && (
-                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2 border-t border-slate-800">
+                      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 pt-2 border-t border-slate-200 dark:border-slate-800">
                         <div className="flex flex-col sm:flex-row gap-2">
                           <input
                             type="text"
                             placeholder="Add root-cause or mitigation note..."
                             value={noteDrafts[inc.id] || ''}
                             onChange={(e) => setNoteDrafts((prev) => ({ ...prev, [inc.id]: e.target.value }))}
-                            className="flex-1 px-3 py-1.5 bg-slate-900 border border-slate-800 rounded-lg text-xs text-slate-100"
+                            className="flex-1 px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg text-xs text-slate-900 dark:text-slate-100"
                           />
                           <button
                             onClick={() => addNote(inc.id)}
@@ -207,7 +207,7 @@ export const Incidents: React.FC = () => {
                               placeholder="Resolution summary (optional)..."
                               value={resolutionDrafts[inc.id] || ''}
                               onChange={(e) => setResolutionDrafts((prev) => ({ ...prev, [inc.id]: e.target.value }))}
-                              className="flex-1 px-3 py-1.5 bg-slate-900 border border-slate-800 rounded-lg text-xs text-slate-100"
+                              className="flex-1 px-3 py-1.5 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg text-xs text-slate-900 dark:text-slate-100"
                             />
                             <button
                               onClick={() => resolveIncident(inc.id)}

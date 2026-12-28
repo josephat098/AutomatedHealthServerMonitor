@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { api } from '../services/api';
 import { useAuth } from '../contexts/AuthContext';
 import { useAssistant } from '../contexts/AssistantContext';
+import { useTheme } from '../contexts/ThemeContext';
 import { buildTelemetryWsUrl, useWebSocket } from '../hooks/useWebSocket';
 import { Alert, OverviewStats, Server, TimeseriesPoint } from '../types';
 import { StatCard } from '../components/StatCard';
@@ -31,6 +32,7 @@ import {
 export const Dashboard: React.FC = () => {
   const { token, hasPermission } = useAuth();
   const { openDrawer } = useAssistant();
+  const { isDark } = useTheme();
   const [stats, setStats] = useState<OverviewStats | null>(null);
   const [servers, setServers] = useState<Server[]>([]);
   const [series, setSeries] = useState<TimeseriesPoint[]>([]);
@@ -78,12 +80,12 @@ export const Dashboard: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
-            <h2 className="text-lg sm:text-xl font-bold text-slate-100">Infrastructure Overview</h2>
+            <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100">Infrastructure Overview</h2>
             <span
               className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium border ${
                 wsConnected
-                  ? 'bg-emerald-950/60 border-emerald-800 text-emerald-400'
-                  : 'bg-slate-800 border-slate-700 text-slate-400'
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-700 dark:bg-emerald-950/60 dark:border-emerald-800 dark:text-emerald-400'
+                  : 'bg-slate-100 border-slate-200 text-slate-600 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-400'
               }`}
               title={wsConnected ? 'WebSocket live push active' : 'Polling every 15s'}
             >
@@ -91,20 +93,20 @@ export const Dashboard: React.FC = () => {
               {wsConnected ? 'Live Stream' : '15s Poll'}
             </span>
           </div>
-          <p className="text-sm text-slate-400">Real-time health telemetry across monitored Linux hosts</p>
+          <p className="text-sm text-slate-600 dark:text-slate-400">Real-time health telemetry across monitored Linux hosts</p>
         </div>
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <button
             type="button"
             onClick={openDrawer}
-            className="flex items-center gap-2 px-3.5 py-2 bg-blue-600/15 hover:bg-blue-600/25 text-blue-300 rounded-lg text-sm font-medium border border-blue-500/30 transition"
+            className="flex items-center gap-2 px-3.5 py-2 bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 dark:bg-blue-600/15 dark:hover:bg-blue-600/25 dark:text-blue-300 dark:border-blue-500/30 rounded-lg text-sm font-medium transition"
           >
             <Bot className="w-4 h-4" />
             Ask AI
           </button>
           <button
             onClick={fetchDashboardData}
-            className="flex items-center gap-2 px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-sm font-medium border border-slate-700 transition"
+            className="flex items-center gap-2 px-3.5 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 dark:border-slate-700 rounded-lg text-sm font-medium transition"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             Refresh
@@ -122,9 +124,9 @@ export const Dashboard: React.FC = () => {
       </div>
 
       {error && (
-        <div className="bg-rose-950/50 border border-rose-800/80 rounded-xl p-4 text-rose-200 text-sm flex flex-wrap items-center justify-between gap-2">
+        <div className="bg-rose-50 border border-rose-200 text-rose-800 dark:bg-rose-950/50 dark:border-rose-800/80 rounded-xl p-4 dark:text-rose-200 text-sm flex flex-wrap items-center justify-between gap-2">
           <span>{error}</span>
-          <button onClick={fetchDashboardData} className="underline hover:text-white">Retry</button>
+          <button onClick={fetchDashboardData} className="underline hover:text-rose-950 dark:hover:text-white">Retry</button>
         </div>
       )}
 
@@ -160,30 +162,30 @@ export const Dashboard: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
-        <div className="lg:col-span-2 min-w-0 bg-slate-900/80 border border-slate-800 rounded-xl p-4 sm:p-5">
+        <div className="lg:col-span-2 min-w-0 bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 shadow-sm">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
             <div>
-              <h3 className="font-semibold text-slate-100 text-base">Cluster Aggregate Telemetry</h3>
-              <p className="text-xs text-slate-400">Live CPU, Memory, and Disk % recorded from polled nodes</p>
+              <h3 className="font-semibold text-slate-900 dark:text-slate-100 text-base">Cluster Aggregate Telemetry</h3>
+              <p className="text-xs text-slate-600 dark:text-slate-400">Live CPU, Memory, and Disk % recorded from polled nodes</p>
             </div>
             <div className="flex flex-wrap items-center gap-3 sm:gap-4 text-xs font-medium">
-              <span className="flex items-center gap-1.5 text-blue-400">
+              <span className="flex items-center gap-1.5 text-blue-600 dark:text-blue-400">
                 <span className="w-2.5 h-2.5 rounded-full bg-blue-500" /> CPU %
               </span>
-              <span className="flex items-center gap-1.5 text-emerald-400">
+              <span className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
                 <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" /> RAM %
               </span>
-              <span className="flex items-center gap-1.5 text-amber-400">
+              <span className="flex items-center gap-1.5 text-amber-600 dark:text-amber-400">
                 <span className="w-2.5 h-2.5 rounded-full bg-amber-500" /> Disk %
               </span>
             </div>
           </div>
 
           {series.length === 0 ? (
-            <div className="h-56 sm:h-64 flex flex-col items-center justify-center text-center px-4 text-slate-500 border border-dashed border-slate-800 rounded-lg">
-              <Activity className="w-7 h-7 mb-2 text-slate-600" />
+            <div className="h-56 sm:h-64 flex flex-col items-center justify-center text-center px-4 text-slate-500 border border-dashed border-slate-300 dark:border-slate-800 rounded-lg">
+              <Activity className="w-7 h-7 mb-2 text-slate-400 dark:text-slate-600" />
               <p className="text-sm">No telemetry samples collected yet.</p>
-              <Link to="/monitoring" className="text-xs text-blue-400 hover:underline mt-1">
+              <Link to="/monitoring" className="text-xs text-blue-600 dark:text-blue-400 hover:underline mt-1">
                 Go to Monitoring to poll a server →
               </Link>
             </div>
@@ -201,11 +203,16 @@ export const Dashboard: React.FC = () => {
                       <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                  <XAxis dataKey="time" stroke="#64748b" fontSize={12} tickLine={false} />
-                  <YAxis stroke="#64748b" fontSize={12} tickLine={false} domain={[0, 100]} />
+                  <CartesianGrid strokeDasharray="3 3" stroke={isDark ? '#1e293b' : '#e2e8f0'} />
+                  <XAxis dataKey="time" stroke={isDark ? '#64748b' : '#475569'} fontSize={12} tickLine={false} />
+                  <YAxis stroke={isDark ? '#64748b' : '#475569'} fontSize={12} tickLine={false} domain={[0, 100]} />
                   <Tooltip
-                    contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', borderRadius: '8px' }}
+                    contentStyle={{
+                      backgroundColor: isDark ? '#0f172a' : '#ffffff',
+                      borderColor: isDark ? '#334155' : '#cbd5e1',
+                      color: isDark ? '#f1f5f9' : '#0f172a',
+                      borderRadius: '8px',
+                    }}
                   />
                   <Area type="monotone" dataKey="cpu" stroke="#3b82f6" fillOpacity={1} fill="url(#cpuGradient)" strokeWidth={2} />
                   <Area type="monotone" dataKey="memory" stroke="#10b981" fillOpacity={1} fill="url(#memGradient)" strokeWidth={2} />
@@ -216,42 +223,42 @@ export const Dashboard: React.FC = () => {
           )}
         </div>
 
-        <div className="min-w-0 bg-slate-900/80 border border-slate-800 rounded-xl p-4 sm:p-5 flex flex-col justify-between">
+        <div className="min-w-0 bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 flex flex-col justify-between shadow-sm">
           <div>
-            <h3 className="font-semibold text-slate-100 text-base mb-1">Fleet State & Alerts</h3>
-            <p className="text-xs text-slate-400 mb-4">Operational status categorization</p>
+            <h3 className="font-semibold text-slate-900 dark:text-slate-100 text-base mb-1">Fleet State & Alerts</h3>
+            <p className="text-xs text-slate-600 dark:text-slate-400 mb-4">Operational status categorization</p>
 
             <div className="space-y-2.5">
-              <div className="flex items-center justify-between p-3 rounded-lg bg-slate-950/60 border border-slate-800">
-                <span className="flex items-center gap-2 text-sm text-slate-300">
+              <div className="flex items-center justify-between p-3 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+                <span className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
                   <span className="w-2.5 h-2.5 rounded-full bg-emerald-500" /> Online
                 </span>
-                <span className="font-mono text-sm font-bold text-slate-100">{stats?.online_servers ?? 0}</span>
+                <span className="font-mono text-sm font-bold text-slate-900 dark:text-slate-100">{stats?.online_servers ?? 0}</span>
               </div>
-              <div className="flex items-center justify-between p-3 rounded-lg bg-slate-950/60 border border-slate-800">
-                <span className="flex items-center gap-2 text-sm text-slate-300">
+              <div className="flex items-center justify-between p-3 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+                <span className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
                   <span className="w-2.5 h-2.5 rounded-full bg-amber-500" /> Warning
                 </span>
-                <span className="font-mono text-sm font-bold text-slate-100">{stats?.warning_servers ?? 0}</span>
+                <span className="font-mono text-sm font-bold text-slate-900 dark:text-slate-100">{stats?.warning_servers ?? 0}</span>
               </div>
-              <div className="flex items-center justify-between p-3 rounded-lg bg-slate-950/60 border border-slate-800">
-                <span className="flex items-center gap-2 text-sm text-slate-300">
+              <div className="flex items-center justify-between p-3 rounded-lg bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800">
+                <span className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-300">
                   <span className="w-2.5 h-2.5 rounded-full bg-rose-500" /> Critical / Offline
                 </span>
-                <span className="font-mono text-sm font-bold text-slate-100">
+                <span className="font-mono text-sm font-bold text-slate-900 dark:text-slate-100">
                   {(stats?.offline_servers ?? 0) + (stats?.critical_servers ?? 0)}
                 </span>
               </div>
             </div>
 
             {recentAlerts.length > 0 && (
-              <div className="mt-4 pt-3 border-t border-slate-800 space-y-2">
+              <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-semibold text-rose-400">Recent Active Alerts</span>
-                  <Link to="/alerts" className="text-[11px] text-blue-400 hover:underline">Manage →</Link>
+                  <span className="text-xs font-semibold text-rose-600 dark:text-rose-400">Recent Active Alerts</span>
+                  <Link to="/alerts" className="text-[11px] text-blue-600 dark:text-blue-400 hover:underline">Manage →</Link>
                 </div>
                 {recentAlerts.slice(0, 3).map((a) => (
-                  <div key={a.id} className="text-xs p-2 rounded bg-rose-950/30 border border-rose-900/50 text-rose-200 truncate">
+                  <div key={a.id} className="text-xs p-2 rounded bg-rose-50 border border-rose-200 text-rose-800 dark:bg-rose-950/30 dark:border-rose-900/50 dark:text-rose-200 truncate">
                     [{a.severity.toUpperCase()}] {a.message}
                   </div>
                 ))}
@@ -259,7 +266,7 @@ export const Dashboard: React.FC = () => {
             )}
           </div>
 
-          <div className="mt-4 pt-3 border-t border-slate-800 text-xs text-slate-500">
+          <div className="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 text-xs text-slate-500">
             {wsConnected
               ? 'Connected via WebSocket for instant telemetry pushes.'
               : 'Dashboard refreshes every 15s from live DB telemetry.'}
@@ -267,20 +274,20 @@ export const Dashboard: React.FC = () => {
         </div>
       </div>
 
-      <div className="bg-slate-900/80 border border-slate-800 rounded-xl overflow-hidden">
-        <div className="p-4 sm:p-5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+      <div className="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm">
+        <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 className="font-semibold text-slate-100 text-base">Monitored Remote Hosts</h3>
-            <p className="text-xs text-slate-400">Configured SSH connectivity and status check</p>
+            <h3 className="font-semibold text-slate-900 dark:text-slate-100 text-base">Monitored Remote Hosts</h3>
+            <p className="text-xs text-slate-600 dark:text-slate-400">Configured SSH connectivity and status check</p>
           </div>
-          <Link to="/servers" className="text-xs font-medium text-blue-400 hover:text-blue-300 whitespace-nowrap">
+          <Link to="/servers" className="text-xs font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 whitespace-nowrap">
             View all servers →
           </Link>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm text-slate-300 whitespace-nowrap">
-            <thead className="bg-slate-950/50 text-xs uppercase font-medium text-slate-400 border-b border-slate-800">
+          <table className="w-full text-left text-sm text-slate-700 dark:text-slate-300 whitespace-nowrap">
+            <thead className="bg-slate-100/80 dark:bg-slate-950/50 text-xs uppercase font-medium text-slate-600 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
               <tr>
                 <th className="px-4 sm:px-6 py-3">Server Name</th>
                 <th className="px-4 sm:px-6 py-3">Endpoint</th>
@@ -290,7 +297,7 @@ export const Dashboard: React.FC = () => {
                 <th className="px-4 sm:px-6 py-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800">
+            <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
               {servers.length === 0 ? (
                 <tr>
                   <td colSpan={6} className="px-4 sm:px-6 py-8 text-center text-slate-500 whitespace-normal">
@@ -299,29 +306,29 @@ export const Dashboard: React.FC = () => {
                 </tr>
               ) : (
                 servers.slice(0, 5).map((server) => (
-                  <tr key={server.id} className="hover:bg-slate-800/40 transition">
-                    <td className="px-4 sm:px-6 py-4 font-medium text-slate-100 flex items-center gap-2">
-                      <ServerIcon className="w-4 h-4 text-slate-500 flex-shrink-0" />
+                  <tr key={server.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+                    <td className="px-4 sm:px-6 py-4 font-medium text-slate-900 dark:text-slate-100 flex items-center gap-2">
+                      <ServerIcon className="w-4 h-4 text-slate-400 dark:text-slate-500 flex-shrink-0" />
                       {server.name}
                     </td>
-                    <td className="px-4 sm:px-6 py-4 font-mono text-xs text-slate-400">
+                    <td className="px-4 sm:px-6 py-4 font-mono text-xs text-slate-600 dark:text-slate-400">
                       {server.ssh_username}@{server.hostname}:{server.ssh_port}
                     </td>
                     <td className="px-4 sm:px-6 py-4 text-xs">
-                      <span className="uppercase font-mono bg-slate-800 px-2 py-0.5 rounded text-slate-300">
+                      <span className="uppercase font-mono bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300 px-2 py-0.5 rounded">
                         {server.auth_type}
                       </span>
                     </td>
                     <td className="px-4 sm:px-6 py-4">
                       <StatusBadge status={server.status} />
                     </td>
-                    <td className="px-4 sm:px-6 py-4 text-xs text-slate-400">
+                    <td className="px-4 sm:px-6 py-4 text-xs text-slate-600 dark:text-slate-400">
                       {server.last_check_at ? new Date(server.last_check_at).toLocaleTimeString() : 'Never'}
                     </td>
                     <td className="px-4 sm:px-6 py-4 text-right">
                       <Link
                         to={`/servers/${server.id}`}
-                        className="text-xs font-medium text-blue-400 hover:text-blue-300"
+                        className="text-xs font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300"
                       >
                         Inspect →
                       </Link>

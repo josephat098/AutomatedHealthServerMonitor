@@ -150,13 +150,13 @@ export const Servers: React.FC = () => {
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-lg sm:text-xl font-bold text-slate-100">Server Fleet Inventory</h2>
-          <p className="text-sm text-slate-400">Register, manage and configure monitored remote Linux endpoints</p>
+          <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100">Server Fleet Inventory</h2>
+          <p className="text-sm text-slate-600 dark:text-slate-400">Register, manage and configure monitored remote Linux endpoints</p>
         </div>
         <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <button
             onClick={fetchServers}
-            className="flex items-center gap-2 px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-sm font-medium border border-slate-700 transition"
+            className="flex items-center gap-2 px-3.5 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 dark:border-slate-700 rounded-lg text-sm font-medium transition"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
             Refresh
@@ -175,19 +175,19 @@ export const Servers: React.FC = () => {
 
       <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-slate-500 absolute left-3 top-2.5" />
+          <Search className="w-4 h-4 text-slate-400 dark:text-slate-500 absolute left-3 top-2.5" />
           <input
             type="text"
             placeholder="Filter by server name, hostname, or tag..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 bg-slate-900 border border-slate-800 rounded-lg text-sm text-slate-200 focus:outline-none focus:border-blue-500"
+            className="w-full pl-9 pr-3 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg text-sm text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-blue-500"
           />
         </div>
         <select
           value={statusFilter}
           onChange={(e) => setStatusFilter(e.target.value)}
-          className="px-3 py-2 bg-slate-900 border border-slate-800 rounded-lg text-sm text-slate-200"
+          className="px-3 py-2 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-lg text-sm text-slate-900 dark:text-slate-200"
         >
           <option value="all">All Statuses</option>
           <option value="online">Online</option>
@@ -202,21 +202,21 @@ export const Servers: React.FC = () => {
         <div
           className={`p-3.5 rounded-xl border text-xs flex items-center justify-between ${
             notice.ok
-              ? 'bg-emerald-950/50 border-emerald-800 text-emerald-200'
-              : 'bg-rose-950/50 border-rose-800 text-rose-200'
+              ? 'bg-emerald-50 border-emerald-200 text-emerald-800 dark:bg-emerald-950/50 dark:border-emerald-800 dark:text-emerald-200'
+              : 'bg-rose-50 border-rose-200 text-rose-800 dark:bg-rose-950/50 dark:border-rose-800 dark:text-rose-200'
           }`}
         >
           <span>{notice.text}</span>
-          <button onClick={() => setNotice(null)} className="text-slate-400 hover:text-white ml-4">
+          <button onClick={() => setNotice(null)} className="text-slate-500 hover:text-slate-900 dark:text-slate-400 dark:hover:text-white ml-4">
             <X className="w-4 h-4" />
           </button>
         </div>
       )}
 
-      <div className="bg-slate-900/80 border border-slate-800 rounded-xl overflow-hidden">
+      <div className="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-xl overflow-hidden shadow-sm">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm text-slate-300 whitespace-nowrap">
-            <thead className="bg-slate-950/50 text-xs uppercase font-medium text-slate-400 border-b border-slate-800">
+          <table className="w-full text-left text-sm text-slate-700 dark:text-slate-300 whitespace-nowrap">
+            <thead className="bg-slate-100/80 dark:bg-slate-950/50 text-xs uppercase font-medium text-slate-600 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
               <tr>
                 <th className="px-4 sm:px-6 py-3">Server Name</th>
                 <th className="px-4 sm:px-6 py-3">Hostname / IP</th>
@@ -227,7 +227,7 @@ export const Servers: React.FC = () => {
                 <th className="px-4 sm:px-6 py-3 text-right">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800">
+            <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
               {filteredServers.length === 0 ? (
                 <tr>
                   <td colSpan={7} className="px-4 sm:px-6 py-10 text-center text-slate-500 whitespace-normal">
@@ -238,22 +238,22 @@ export const Servers: React.FC = () => {
                 </tr>
               ) : (
                 filteredServers.map((s) => (
-                  <tr key={s.id} className="hover:bg-slate-800/40 transition">
-                    <td className="px-4 sm:px-6 py-4 font-medium text-slate-100">
+                  <tr key={s.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition">
+                    <td className="px-4 sm:px-6 py-4 font-medium text-slate-900 dark:text-slate-100">
                       <div className="flex items-center gap-2">
-                        <ServerIcon className="w-4 h-4 text-blue-400 flex-shrink-0" />
+                        <ServerIcon className="w-4 h-4 text-blue-600 dark:text-blue-400 flex-shrink-0" />
                         <Link to={`/servers/${s.id}`} className="hover:underline">
                           {s.name}
                         </Link>
                         {s.is_active === false && (
-                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-800 text-slate-400">
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 text-slate-600 dark:bg-slate-800 dark:text-slate-400">
                             PAUSED
                           </span>
                         )}
                       </div>
                       {s.tags && <p className="text-[11px] text-slate-500 mt-0.5">{s.tags}</p>}
                     </td>
-                    <td className="px-4 sm:px-6 py-4 font-mono text-xs text-slate-300">{s.hostname}</td>
+                    <td className="px-4 sm:px-6 py-4 font-mono text-xs text-slate-700 dark:text-slate-300">{s.hostname}</td>
                     <td className="px-4 sm:px-6 py-4 font-mono text-xs">{s.ssh_port}</td>
                     <td className="px-4 sm:px-6 py-4 font-mono text-xs">{s.ssh_username}</td>
                     <td className="px-4 sm:px-6 py-4 text-xs uppercase font-mono">{s.auth_type}</td>
@@ -264,7 +264,7 @@ export const Servers: React.FC = () => {
                       <div className="flex items-center justify-end gap-2">
                         <Link
                           to={`/servers/${s.id}`}
-                          className="text-xs font-medium text-blue-400 hover:text-blue-300 px-2 py-1"
+                          className="text-xs font-medium text-blue-600 hover:text-blue-700 dark:text-blue-400 dark:hover:text-blue-300 px-2 py-1"
                         >
                           Details
                         </Link>
@@ -272,7 +272,7 @@ export const Servers: React.FC = () => {
                           <button
                             onClick={() => quickTestConnection(s)}
                             disabled={testingId === s.id}
-                            className="text-slate-400 hover:text-emerald-400 p-1"
+                            className="text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 p-1"
                             title="Test SSH Connection"
                           >
                             <Activity className={`w-4 h-4 ${testingId === s.id ? 'animate-spin' : ''}`} />
@@ -281,7 +281,7 @@ export const Servers: React.FC = () => {
                         {canUpdate && (
                           <button
                             onClick={() => openEditModal(s)}
-                            className="text-slate-400 hover:text-amber-400 p-1"
+                            className="text-slate-500 dark:text-slate-400 hover:text-amber-600 dark:hover:text-amber-400 p-1"
                             title="Edit Server"
                           >
                             <Edit3 className="w-4 h-4" />
@@ -290,7 +290,7 @@ export const Servers: React.FC = () => {
                         {canDelete && (
                           <button
                             onClick={() => deleteServer(s.id)}
-                            className="text-slate-500 hover:text-rose-400 p-1"
+                            className="text-slate-500 hover:text-rose-600 dark:hover:text-rose-400 p-1"
                             title="Delete"
                           >
                             <Trash2 className="w-4 h-4" />
@@ -307,40 +307,40 @@ export const Servers: React.FC = () => {
       </div>
 
       {editing && (
-        <div className="fixed inset-0 bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4">
-          <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-xl w-full p-4 sm:p-6 space-y-4 max-h-[90dvh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <h3 className="text-base font-bold text-slate-100">Edit Server: {editing.name}</h3>
-              <button onClick={() => setEditing(null)} className="text-slate-400 hover:text-white">
+        <div className="fixed inset-0 bg-slate-900/50 dark:bg-black/70 backdrop-blur-sm z-50 flex items-center justify-center p-3 sm:p-4">
+          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl max-w-xl w-full p-4 sm:p-6 space-y-4 max-h-[90dvh] overflow-y-auto shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+              <h3 className="text-base font-bold text-slate-900 dark:text-slate-100">Edit Server: {editing.name}</h3>
+              <button onClick={() => setEditing(null)} className="text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
                 <X className="w-5 h-5" />
               </button>
             </div>
             <form onSubmit={handleSaveEdit} className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs text-slate-400 mb-1">Server Name</label>
+                  <label className="block text-xs text-slate-600 dark:text-slate-400 mb-1">Server Name</label>
                   <input
                     type="text"
                     required
                     value={editForm.name}
                     onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
-                    className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-sm text-slate-100"
+                    className="w-full px-3 py-2 bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-sm text-slate-900 dark:text-slate-100"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs text-slate-400 mb-1">Hostname / IP</label>
+                  <label className="block text-xs text-slate-600 dark:text-slate-400 mb-1">Hostname / IP</label>
                   <input
                     type="text"
                     required
                     value={editForm.hostname}
                     onChange={(e) => setEditForm({ ...editForm, hostname: e.target.value })}
-                    className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-sm text-slate-100"
+                    className="w-full px-3 py-2 bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-sm text-slate-900 dark:text-slate-100"
                   />
                 </div>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
-                  <label className="block text-xs text-slate-400 mb-1">SSH Port</label>
+                  <label className="block text-xs text-slate-600 dark:text-slate-400 mb-1">SSH Port</label>
                   <input
                     type="number"
                     required
@@ -348,25 +348,25 @@ export const Servers: React.FC = () => {
                     max={65535}
                     value={editForm.ssh_port}
                     onChange={(e) => setEditForm({ ...editForm, ssh_port: parseInt(e.target.value) || 22 })}
-                    className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-sm text-slate-100"
+                    className="w-full px-3 py-2 bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-sm text-slate-900 dark:text-slate-100"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs text-slate-400 mb-1">SSH Username</label>
+                  <label className="block text-xs text-slate-600 dark:text-slate-400 mb-1">SSH Username</label>
                   <input
                     type="text"
                     required
                     value={editForm.ssh_username}
                     onChange={(e) => setEditForm({ ...editForm, ssh_username: e.target.value })}
-                    className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-sm text-slate-100"
+                    className="w-full px-3 py-2 bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-sm text-slate-900 dark:text-slate-100"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs text-slate-400 mb-1">Auth Method</label>
+                  <label className="block text-xs text-slate-600 dark:text-slate-400 mb-1">Auth Method</label>
                   <select
                     value={editForm.auth_type}
                     onChange={(e) => setEditForm({ ...editForm, auth_type: e.target.value as AuthType })}
-                    className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-sm text-slate-100"
+                    className="w-full px-3 py-2 bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-sm text-slate-900 dark:text-slate-100"
                   >
                     <option value="ssh_key">SSH Key</option>
                     <option value="password">Password</option>
@@ -376,71 +376,71 @@ export const Servers: React.FC = () => {
 
               {editForm.auth_type === 'ssh_key' ? (
                 <div className="space-y-2">
-                  <label className="block text-xs text-slate-400">Replace Private Key (leave blank to keep existing)</label>
+                  <label className="block text-xs text-slate-600 dark:text-slate-400">Replace Private Key (leave blank to keep existing)</label>
                   <textarea
                     rows={3}
                     value={editForm.private_key}
                     onChange={(e) => setEditForm({ ...editForm, private_key: e.target.value })}
-                    className="w-full font-mono text-xs px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-slate-100"
+                    className="w-full font-mono text-xs px-3 py-2 bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-slate-900 dark:text-slate-100"
                   />
                   <input
                     type="password"
                     placeholder="New Passphrase (optional)"
                     value={editForm.passphrase}
                     onChange={(e) => setEditForm({ ...editForm, passphrase: e.target.value })}
-                    className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-sm text-slate-100"
+                    className="w-full px-3 py-2 bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-sm text-slate-900 dark:text-slate-100"
                   />
                 </div>
               ) : (
                 <div>
-                  <label className="block text-xs text-slate-400 mb-1">Replace SSH Password (leave blank to keep existing)</label>
+                  <label className="block text-xs text-slate-600 dark:text-slate-400 mb-1">Replace SSH Password (leave blank to keep existing)</label>
                   <input
                     type="password"
                     value={editForm.password}
                     onChange={(e) => setEditForm({ ...editForm, password: e.target.value })}
-                    className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-sm text-slate-100"
+                    className="w-full px-3 py-2 bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-sm text-slate-900 dark:text-slate-100"
                   />
                 </div>
               )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs text-slate-400 mb-1">Poll Interval (s)</label>
+                  <label className="block text-xs text-slate-600 dark:text-slate-400 mb-1">Poll Interval (s)</label>
                   <input
                     type="number"
                     min={10}
                     max={3600}
                     value={editForm.monitoring_interval}
                     onChange={(e) => setEditForm({ ...editForm, monitoring_interval: parseInt(e.target.value) || 60 })}
-                    className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-sm text-slate-100"
+                    className="w-full px-3 py-2 bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-sm text-slate-900 dark:text-slate-100"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs text-slate-400 mb-1">Tags</label>
+                  <label className="block text-xs text-slate-600 dark:text-slate-400 mb-1">Tags</label>
                   <input
                     type="text"
                     value={editForm.tags}
                     onChange={(e) => setEditForm({ ...editForm, tags: e.target.value })}
-                    className="w-full px-3 py-2 bg-slate-950 border border-slate-800 rounded-lg text-sm text-slate-100"
+                    className="w-full px-3 py-2 bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg text-sm text-slate-900 dark:text-slate-100"
                   />
                 </div>
               </div>
 
-              <label className="flex items-center gap-2 text-xs text-slate-300">
+              <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300">
                 <input
                   type="checkbox"
                   checked={editForm.is_active}
                   onChange={(e) => setEditForm({ ...editForm, is_active: e.target.checked })}
-                  className="rounded border-slate-700 bg-slate-950"
+                  className="rounded border-slate-300 bg-white dark:border-slate-700 dark:bg-slate-950"
                 />
                 Enable automated background monitoring for this server
               </label>
 
-              <div className="flex justify-end gap-3 pt-3 border-t border-slate-800">
+              <div className="flex justify-end gap-3 pt-3 border-t border-slate-200 dark:border-slate-800">
                 <button
                   type="button"
                   onClick={() => setEditing(null)}
-                  className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-sm"
+                  className="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 rounded-lg text-sm"
                 >
                   Cancel
                 </button>

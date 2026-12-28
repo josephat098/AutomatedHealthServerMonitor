@@ -75,23 +75,23 @@ export const Monitoring: React.FC = () => {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
           <div className="flex flex-wrap items-center gap-2 sm:gap-2.5">
-            <h2 className="text-lg sm:text-xl font-bold text-slate-100">Live Resource Telemetry</h2>
+            <h2 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-slate-100">Live Resource Telemetry</h2>
             <span
               className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium border ${
                 wsConnected
-                  ? 'bg-emerald-950/60 border-emerald-800 text-emerald-400'
-                  : 'bg-slate-800 border-slate-700 text-slate-400'
+                  ? 'bg-emerald-50 border-emerald-200 text-emerald-700 dark:bg-emerald-950/60 dark:border-emerald-800 dark:text-emerald-400'
+                  : 'bg-slate-100 border-slate-200 text-slate-600 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-400'
               }`}
             >
               <Wifi className="w-3 h-3" />
               {wsConnected ? 'Live Stream' : '15s Poll'}
             </span>
           </div>
-          <p className="text-sm text-slate-400">Real-time CPU, memory, disk metrics and instant threshold checks</p>
+          <p className="text-sm text-slate-600 dark:text-slate-400">Real-time CPU, memory, disk metrics and instant threshold checks</p>
         </div>
         <button
           onClick={fetchLiveTelemetry}
-          className="flex items-center gap-2 px-3.5 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg text-sm font-medium border border-slate-700 transition"
+          className="flex items-center gap-2 px-3.5 py-2 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 dark:border-slate-700 rounded-lg text-sm font-medium transition"
         >
           <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           Refresh Stream
@@ -99,9 +99,9 @@ export const Monitoring: React.FC = () => {
       </div>
 
       {notice && (
-        <div className="p-3.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div className="p-3.5 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-sm">
           <span>{notice}</span>
-          <Link to="/alerts" className="text-blue-400 hover:underline sm:ml-3 flex items-center gap-1 whitespace-nowrap">
+          <Link to="/alerts" className="text-blue-600 dark:text-blue-400 hover:underline sm:ml-3 flex items-center gap-1 whitespace-nowrap">
             <AlertTriangle className="w-3.5 h-3.5" /> View Alerts
           </Link>
         </div>
@@ -112,9 +112,9 @@ export const Monitoring: React.FC = () => {
           const metric = latestMetrics[s.id];
           const isBusy = pollingId === s.id;
           return (
-            <div key={s.id} className="bg-slate-900/80 border border-slate-800 rounded-xl p-4 sm:p-5 space-y-4">
+            <div key={s.id} className="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-xl p-4 sm:p-5 space-y-4 shadow-sm">
               <div className="flex items-center justify-between gap-2">
-                <Link to={`/servers/${s.id}`} className="font-semibold text-slate-200 hover:text-blue-400 truncate">
+                <Link to={`/servers/${s.id}`} className="font-semibold text-slate-900 dark:text-slate-200 hover:text-blue-600 dark:hover:text-blue-400 truncate">
                   {s.name}
                 </Link>
                 <div className="flex-shrink-0">
@@ -126,51 +126,51 @@ export const Monitoring: React.FC = () => {
               </p>
 
               {metric ? (
-                <div className="space-y-2.5 pt-2 border-t border-slate-800">
+                <div className="space-y-2.5 pt-2 border-t border-slate-200 dark:border-slate-800">
                   <div>
-                    <div className="flex justify-between text-xs text-slate-400 mb-1">
+                    <div className="flex justify-between text-xs text-slate-600 dark:text-slate-400 mb-1">
                       <span>CPU</span>
-                      <span className="font-mono text-slate-200">{metric.cpu_usage_percent}%</span>
+                      <span className="font-mono text-slate-900 dark:text-slate-200">{metric.cpu_usage_percent}%</span>
                     </div>
-                    <div className="w-full bg-slate-800 rounded-full h-1.5">
+                    <div className="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-1.5">
                       <div className="bg-blue-500 h-1.5 rounded-full" style={{ width: `${Math.min(metric.cpu_usage_percent, 100)}%` }} />
                     </div>
                   </div>
                   <div>
-                    <div className="flex justify-between text-xs text-slate-400 mb-1">
+                    <div className="flex justify-between text-xs text-slate-600 dark:text-slate-400 mb-1">
                       <span>Memory</span>
-                      <span className="font-mono text-slate-200">{metric.memory_usage_percent}%</span>
+                      <span className="font-mono text-slate-900 dark:text-slate-200">{metric.memory_usage_percent}%</span>
                     </div>
-                    <div className="w-full bg-slate-800 rounded-full h-1.5">
+                    <div className="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-1.5">
                       <div className="bg-emerald-500 h-1.5 rounded-full" style={{ width: `${Math.min(metric.memory_usage_percent, 100)}%` }} />
                     </div>
                   </div>
                   <div>
-                    <div className="flex justify-between text-xs text-slate-400 mb-1">
+                    <div className="flex justify-between text-xs text-slate-600 dark:text-slate-400 mb-1">
                       <span>Disk</span>
-                      <span className="font-mono text-slate-200">{metric.disk_usage_percent}%</span>
+                      <span className="font-mono text-slate-900 dark:text-slate-200">{metric.disk_usage_percent}%</span>
                     </div>
-                    <div className="w-full bg-slate-800 rounded-full h-1.5">
+                    <div className="w-full bg-slate-200 dark:bg-slate-800 rounded-full h-1.5">
                       <div className="bg-amber-500 h-1.5 rounded-full" style={{ width: `${Math.min(metric.disk_usage_percent, 100)}%` }} />
                     </div>
                   </div>
-                  <div className="flex justify-between text-xs text-slate-400 pt-1">
+                  <div className="flex justify-between text-xs text-slate-600 dark:text-slate-400 pt-1">
                     <span>Uptime / Load</span>
-                    <span className="font-mono text-slate-300">
+                    <span className="font-mono text-slate-800 dark:text-slate-300">
                       {formatUptime(metric.uptime_seconds)}
                       {metric.load_avg_1m !== undefined && metric.load_avg_1m !== null ? ` (${metric.load_avg_1m})` : ''}
                     </span>
                   </div>
                 </div>
               ) : (
-                <div className="py-4 text-center text-xs text-slate-500 border-t border-slate-800">
-                  <Activity className="w-4 h-4 mx-auto mb-1 text-slate-600" />
+                <div className="py-4 text-center text-xs text-slate-500 border-t border-slate-200 dark:border-slate-800">
+                  <Activity className="w-4 h-4 mx-auto mb-1 text-slate-400 dark:text-slate-600" />
                   No metrics polled yet
                 </div>
               )}
 
               {canPoll && (
-                <div className="pt-3 border-t border-slate-800 flex items-center gap-2">
+                <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex items-center gap-2">
                   <button
                     onClick={() => handlePoll(s.id, false)}
                     disabled={isBusy}
@@ -181,7 +181,7 @@ export const Monitoring: React.FC = () => {
                   <button
                     onClick={() => handlePoll(s.id, true, 'critical')}
                     disabled={isBusy}
-                    className="flex items-center justify-center gap-1 px-3 py-1.5 bg-amber-600/20 hover:bg-amber-600/30 text-amber-300 border border-amber-500/30 disabled:opacity-50 rounded-lg text-xs font-medium transition"
+                    className="flex items-center justify-center gap-1 px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 dark:bg-amber-600/20 dark:hover:bg-amber-600/30 dark:text-amber-300 dark:border-amber-500/30 disabled:opacity-50 rounded-lg text-xs font-medium transition"
                     title="Simulate threshold breach to verify alerts"
                   >
                     <Zap className="w-3.5 h-3.5" /> Spike Test
@@ -192,8 +192,8 @@ export const Monitoring: React.FC = () => {
           );
         })}
         {servers.length === 0 && (
-          <div className="col-span-full py-12 text-center text-slate-500 bg-slate-900/40 border border-slate-800 rounded-xl">
-            No active servers to monitor. <Link to="/servers/add" className="text-blue-400 hover:underline">Add a server →</Link>
+          <div className="col-span-full py-12 text-center text-slate-500 bg-white dark:bg-slate-900/40 border border-slate-200 dark:border-slate-800 rounded-xl">
+            No active servers to monitor. <Link to="/servers/add" className="text-blue-600 dark:text-blue-400 hover:underline">Add a server →</Link>
           </div>
         )}
       </div>

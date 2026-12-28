@@ -52,12 +52,12 @@ export const MainLayout: React.FC = () => {
   }, []);
 
   return (
-    <div className="flex h-screen supports-[height:100dvh]:h-dvh bg-slate-950 overflow-hidden text-slate-100">
+    <div className="flex h-screen supports-[height:100dvh]:h-dvh bg-slate-50 dark:bg-slate-950 overflow-hidden text-slate-900 dark:text-slate-100 transition-colors duration-150">
       <Sidebar isOpen={sidebarOpen} onClose={closeSidebar} />
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         <Navbar isSidebarOpen={sidebarOpen} onToggleSidebar={toggleSidebar} />
         <main
-          className={`flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-5 lg:p-6 bg-slate-950 ${
+          className={`flex-1 overflow-y-auto overflow-x-hidden p-3 sm:p-5 lg:p-6 bg-slate-50 dark:bg-slate-950 transition-colors duration-150 ${
             onAssistantPage ? 'pb-4 lg:pb-6' : 'pb-20 sm:pb-24 lg:pb-6'
           }`}
         >
